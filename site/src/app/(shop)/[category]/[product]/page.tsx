@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
@@ -6,12 +7,9 @@ import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
 import { DoubleRule, RuledHeading } from "@/components/Ornament";
 import Reveal from "@/components/Reveal";
+import PageFallback from "@/components/PageFallback";
 import { getCatalog, mainImage, getCategory, getProduct, getProducts, relatedProducts, toSummary } from "@/lib/catalog";
 import { formatINR, site } from "@/lib/site";
-
-// Categories and pieces added in the admin after a deploy were not prebuilt. Render them fully
-// (the catalogue is cached) on their first visit instead of serving an empty shell.
-export const ensureStatic = "navigation";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -38,7 +36,17 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[produ
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/[category]/[product]">) {
+// The URL is read inside Suspense so all product links share one App Shell (instant navigation).
+// Prebuilt pieces still render in full on the server, because the catalogue read is cached.
+export default function ProductPage({ params }: PageProps<"/[category]/[product]">) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: Pick<PageProps<"/[category]/[product]">, "params">) {
   const { category: categorySlug, product: slug } = await params;
   const product = await getProduct(categorySlug, slug);
   const category = await getCategory(categorySlug);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCatalog } from "@/lib/catalog-context";
 import { useStore } from "@/lib/store";
@@ -12,8 +12,24 @@ import SearchOverlay from "./SearchOverlay";
 // The centre of the bar fits about five names; any further categories go under "More".
 const INLINE = 5;
 
+/**
+ * The menu reads the URL (active link, transparent over hero images). Reading it inside Suspense
+ * keeps the route's shared App Shell free of URL data; the fallback is the same bar without
+ * URL-dependent styling, and prebuilt pages render the real one straight away.
+ */
 export default function TopMenu() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<TopMenuBar pathname="" />}>
+      <TopMenuWithPath />
+    </Suspense>
+  );
+}
+
+function TopMenuWithPath() {
+  return <TopMenuBar pathname={usePathname()} />;
+}
+
+function TopMenuBar({ pathname }: { pathname: string }) {
   const { categories } = useCatalog();
   const split = categories.length > INLINE + 1;
   const inlineCats = split ? categories.slice(0, INLINE) : categories;

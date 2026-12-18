@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CategoryBanner from "@/components/CategoryBanner";
 import Catalogue from "@/components/Catalogue";
 import { DoubleRule, Ornament } from "@/components/Ornament";
 import Reveal from "@/components/Reveal";
+import PageFallback from "@/components/PageFallback";
 import { getCategories, getCategory, getProductsByCategory } from "@/lib/catalog";
-
-// Categories and pieces added in the admin after a deploy were not prebuilt. Render them fully
-// (the catalogue is cached) on their first visit instead of serving an empty shell.
-export const ensureStatic = "navigation";
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -29,7 +27,17 @@ export async function generateMetadata({ params }: PageProps<"/[category]">): Pr
   };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/[category]">) {
+// The URL is read inside Suspense so all category links share one App Shell (instant navigation).
+// Prebuilt categories still render in full on the server, because the catalogue read is cached.
+export default function CategoryPage({ params }: PageProps<"/[category]">) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params }: Pick<PageProps<"/[category]">, "params">) {
   const { category: slug } = await params;
   const category = await getCategory(slug);
   if (!category) notFound();
