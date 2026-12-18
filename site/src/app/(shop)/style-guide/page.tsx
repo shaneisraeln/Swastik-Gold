@@ -46,7 +46,7 @@ export default function StyleGuidePage() {
         <h2 className="label-caps text-ink-soft">Type</h2>
         <div className="mt-6 space-y-6">
           <p className="font-display text-7xl">Swastik Gold</p>
-          <p className="font-display text-4xl">Heading, Playfair Display Italic</p>
+          <p className="font-display text-4xl">Heading, Anton (Paceon style)</p>
           <p className="text-xl">Body, Cormorant Garamond. The quick brown fox jumps over the lazy dog. ₹1,290</p>
           <p className="label-caps">Menu and labels · small caps, wide tracking</p>
           <p className="font-ui text-xs text-ink-soft">Tiny UI text, form hints only</p>

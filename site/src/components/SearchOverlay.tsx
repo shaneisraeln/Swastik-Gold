@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { AnimatePresence, motion } from "motion/react";
 import { mainImage, productHref } from "@/lib/catalog-types";
 import { useCatalog } from "@/lib/catalog-context";
@@ -40,6 +41,14 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
       })
       .slice(0, 12);
   }, [query, products, categoryName]);
+
+  // Record what people look for (after they stop typing), including searches that find nothing.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    const t = setTimeout(() => track("search", { data: { q: q.slice(0, 80), results: results.length } }), 1200);
+    return () => clearTimeout(t);
+  }, [query, results.length]);
 
   return (
     <AnimatePresence>

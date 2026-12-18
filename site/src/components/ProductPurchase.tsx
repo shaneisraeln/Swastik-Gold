@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/catalog-types";
 import { formatINR, site, whatsappLink } from "@/lib/site";
 import { useStore } from "@/lib/store";
+import { track } from "@/lib/analytics";
 import { HeartIcon, WhatsAppIcon } from "./Icons";
 
 /** Variants, add to cart, wishlist, WhatsApp order, sticky mobile bar (F7, F11, F17). */
@@ -18,6 +19,10 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
   const soldOut = !product.inStock || (hasVariants && !firstAvailable);
   const saved = ready && inWishlist(product.id);
+
+  useEffect(() => {
+    track("product_view", { productId: product.id, data: { price: product.price } });
+  }, [product.id, product.price]);
 
   // Sticky bar on mobile appears once the main button scrolls out of view.
   useEffect(() => {
@@ -86,6 +91,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
       <a
         href={whatsappLink(waText)}
+        onClick={() => track("whatsapp_click", { productId: product.id })}
         target="_blank"
         rel="noopener noreferrer"
         className="label-caps link-quiet mt-4 inline-flex items-center gap-2 text-ink-soft"

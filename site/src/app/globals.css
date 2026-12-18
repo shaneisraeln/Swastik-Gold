@@ -14,7 +14,7 @@
   --color-placeholder: #d9cbae;
   --color-placeholder-dark: #2e2217;
 
-  --font-display: var(--font-playfair), "Bodoni Moda", Georgia, serif;
+  --font-display: var(--font-heading), "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --font-serif: var(--font-cormorant), "EB Garamond", Georgia, serif;
   --font-ui: ui-sans-serif, system-ui, sans-serif;
 
@@ -63,10 +63,14 @@ html:has([data-snap-page]) {
 }
 
 /* ───────────────────────── Typographic utilities ───────────────────────── */
+/* Headings: tall, condensed, heavy capitals. */
 @utility font-display {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.02;
 }
 
 /* Menu & small labels: same serif, small caps feel, wide tracking. */
@@ -202,7 +206,7 @@ html:has([data-snap-page]) {
   &::first-letter {
     float: left;
     font-family: var(--font-display);
-    font-style: italic;
+    font-style: normal;
     color: var(--color-gold);
     font-size: 3.4em;
     line-height: 0.82;

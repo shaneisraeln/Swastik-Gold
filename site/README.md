@@ -33,6 +33,33 @@ sample catalogue in `src/data/catalog.json` and `/admin` shows setup steps.
    plus the payment settings below, then redeploy. For a demo or staging copy also add `NO_INDEX=1`, which keeps
    it out of search engines (remove it and redeploy for the real launch).
 
+## Admin on its own address
+
+Set `ADMIN_HOST` to the admin's address, e.g. `admin.swastikgold.in` (on Vercel: add that domain to the same
+project, or a second `*.vercel.app` name such as `swastik-gold-admin.vercel.app`). Then:
+
+- `https://admin.swastikgold.in` opens the admin (sign in at `/admin/login` there);
+- `/admin` on the shop's address answers "not found";
+- shop pages opened from the admin go to the shop's address (`NEXT_PUBLIC_SITE_URL`).
+
+Locally, `ADMIN_HOST=admin.localhost:3000` and open http://admin.localhost:3000. Without `ADMIN_HOST` the admin
+stays at `<shop>/admin`.
+
+## Analytics
+
+**Admin → Analytics** shows, for today / 7 / 30 / 90 days: visitors, visits, the steps to buying (visited →
+looked at a product → added to bag → started checkout → paid), checkouts left unpaid (with the customer's name and
+a WhatsApp button), bags left without checkout (with the pieces), the most viewed pieces with adds and sales,
+where visitors came from (Instagram, Google, WhatsApp, `utm_source` links…), devices, cities (on Vercel),
+searches (including ones that found nothing) and every visit. Open a visit to see each step that visitor took,
+in order, and their other visits.
+
+- One-time setup: run `supabase/migrations/0003_analytics.sql` in the Supabase SQL Editor.
+- Recorded by the shop itself (`src/lib/analytics.ts` → `/api/track` → `analytics_events`); no cookies and no
+  third parties. Visitors are anonymous (a random id in their browser) until they start a checkout.
+- Bots and the admin are not counted. To leave your own phone or computer out, open `<shop>/?notrack=1` once on it.
+- Tag links you share, e.g. `https://swastikgold.in/?utm_source=instagram`, to see which ones bring buyers.
+
 ## Payments (Razorpay)
 
 Customers pay by UPI, card, net banking or wallet in Razorpay's own window; card and UPI details never touch
@@ -117,7 +144,10 @@ Business details (WhatsApp number, Instagram, email, delivery fees) are in `src/
 | Real 404s for unknown URLs | `src/proxy.ts` (add new top-level pages to its list) |
 | Catalogue loading (cached, refreshed on admin save) | `src/lib/catalog.ts` |
 | Admin pages / save actions | `src/app/admin/`, `src/lib/admin/actions.ts` |
-| Database schema and security rules | `supabase/migrations/0001_catalog.sql`, `0002_orders.sql` |
+| Database schema and security rules | `supabase/migrations/0001_catalog.sql`, `0002_orders.sql`, `0003_analytics.sql` |
+| Analytics (recording / reports) | `src/lib/analytics.ts`, `src/components/PageTracker.tsx`, `src/app/api/track/`, `src/app/admin/(panel)/analytics/` |
+| Separate admin address | `src/proxy.ts` (`ADMIN_HOST`) |
+| Fonts (headings: Anton, Paceon style) | `src/app/layout.tsx`, `src/app/globals.css` |
 | Style guide (phase 1 check) | `/style-guide` |
 
 ## Not done yet (needs a backend or owner input)

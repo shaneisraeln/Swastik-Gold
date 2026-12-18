@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Playfair_Display } from "next/font/google";
+import { Anton, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { loaderBootScript } from "@/components/Loader";
 import { site } from "@/lib/site";
 
 // Two families only, self-hosted and preloaded by next/font (PRD §13).
-const playfair = Playfair_Display({
+// Headings: Anton, a free tall condensed heavy sans in the style of Paceon. With a licensed Paceon file,
+// swap this for next/font/local({ src: "./fonts/Paceon.woff2", variable: "--font-heading" }).
+const heading = Anton({
   subsets: ["latin"],
-  style: ["italic"],
-  variable: "--font-playfair",
+  weight: "400",
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -42,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" className={`${playfair.variable} ${cormorant.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${heading.variable} ${cormorant.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderBootScript }} />
       </head>

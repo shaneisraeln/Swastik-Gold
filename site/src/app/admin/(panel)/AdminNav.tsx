@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { site } from "@/lib/site";
 
 const LINKS = [
   { href: "/admin", label: "Overview", match: (p: string) => p === "/admin" },
   { href: "/admin/orders", label: "Orders", match: (p: string) => p.startsWith("/admin/orders") },
+  { href: "/admin/analytics", label: "Analytics", match: (p: string) => p.startsWith("/admin/analytics") },
   { href: "/admin/products", label: "Products", match: (p: string) => p.startsWith("/admin/products") && !p.startsWith("/admin/products/bulk") && p !== "/admin/products/new" },
   { href: "/admin/products/new", label: "Add a piece", match: (p: string) => p === "/admin/products/new" },
   { href: "/admin/products/bulk", label: "Add many", match: (p: string) => p.startsWith("/admin/products/bulk") },
@@ -29,7 +31,7 @@ export default function AdminNav() {
           </Link>
         );
       })}
-      <a href="/" target="_blank" rel="noopener" className="label-caps shrink-0 whitespace-nowrap px-3 py-3 text-parchment/60 hover:text-gold lg:py-2.5">
+      <a href={site.url} target="_blank" rel="noopener" className="label-caps shrink-0 whitespace-nowrap px-3 py-3 text-parchment/60 hover:text-gold lg:py-2.5">
         View shop ↗
       </a>
     </nav>

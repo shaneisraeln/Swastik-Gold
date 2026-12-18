@@ -3,7 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import sample from "@/data/catalog.json";
 import { supabaseAnonKey, supabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 
-// Two jobs:
+// Three jobs:
+// 0. Separate admin address: with ADMIN_HOST set (e.g. admin.swastikgold.in), the admin opens only there,
+//    /admin on the shop's address is a 404, and shop pages opened on the admin address go to the shop.
 // 1. /admin: refresh the Supabase session cookie so signed-in owners stay signed in.
 // 2. Shop: with Cache Components, notFound() inside a page streams after a 200 header has been sent.
 //    For real 404s on unknown category/product URLs (SEO, analytics), check slugs here first and
@@ -95,27 +97,59 @@ async function refreshAdminSession(request: NextRequest) {
   return response;
 }
 
+const ADMIN_HOST = (process.env.ADMIN_HOST ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+const hostname = (h: string) => h.split(":")[0];
+/**
+ * Next shortens a redirect to the request's own origin into a bare path. Locally the admin and shop
+ * addresses can share that origin (admin.localhost vs localhost), which would loop, so hop via a tiny page.
+ */
+function toShop(request: NextRequest, target: URL) {
+  if (target.origin !== request.nextUrl.origin) return NextResponse.redirect(target);
+  const href = target.href.replace(/"/g, "%22");
+  return new NextResponse(
+    `<!doctype html><meta http-equiv="refresh" content="0;url=${href}"><a href="${href}">Open the shop</a>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
+const notFound = (request: NextRequest) => NextResponse.rewrite(new URL("/_404/not/found", request.url));
+
 export async function proxy(request: NextRequest) {
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   const [first] = segments;
 
-  if (first === "admin") return refreshAdminSession(request);
-  if (STATIC_PAGES.has(first) || segments.length > 2) return NextResponse.next();
+  if (ADMIN_HOST) {
+    const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").toLowerCase();
+    const onAdminHost = hostname(host) === hostname(ADMIN_HOST);
+    if (onAdminHost) {
+      if (first === "admin") return refreshAdminSession(request);
+      if (segments.length === 0) return NextResponse.redirect(new URL("/admin", request.url));
+      // A shop page opened from the admin (e.g. "View in shop"): send it to the shop's address.
+      const shop = process.env.NEXT_PUBLIC_SITE_URL;
+      return shop ? toShop(request, new URL(request.nextUrl.pathname + request.nextUrl.search, shop)) : notFound(request);
+    }
+    if (first === "admin") return notFound(request);
+  } else if (first === "admin") {
+    return refreshAdminSession(request);
+  }
+
+  if (segments.length === 0 || STATIC_PAGES.has(first) || segments.length > 2) return NextResponse.next();
 
   const cached = await currentSlugs(false);
   if (cached.slugs && isKnown(cached.slugs, segments)) return NextResponse.next();
-  if (cached.fresh) return NextResponse.rewrite(new URL("/_404/not/found", request.url));
+  if (cached.fresh) return notFound(request);
 
   // Possibly added in the admin since the last lookup: look again before declaring a 404.
   const again = await currentSlugs(true);
   // Lookup failed or was throttled: let the page decide (it still renders "not found").
   if (!again.fresh || !again.slugs) return NextResponse.next();
   if (isKnown(again.slugs, segments)) return NextResponse.next();
-  return NextResponse.rewrite(new URL("/_404/not/found", request.url));
+  return notFound(request);
 }
 
 export const config = {
   matcher: [
+    "/", // only acts when ADMIN_HOST is set (admin address → /admin)
     "/admin/:path*",
     // One- or two-segment page URLs; skip Next internals and files with an extension.
     "/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$)[^/]+)",

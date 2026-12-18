@@ -15,6 +15,7 @@ import {
   type Delivery,
   type PaymentMode,
 } from "@/lib/orders/shared";
+import { analyticsIds, track } from "@/lib/analytics";
 import { loadRazorpay, openRazorpay } from "@/lib/payments";
 import { formatINR, site, whatsappLink } from "@/lib/site";
 import { useStore, type Order } from "@/lib/store";
@@ -69,6 +70,7 @@ export default function CheckoutForm({ mode, testKeys = false }: { mode: Payment
   };
 
   const finish = (order: Order) => {
+    track("purchase", { data: { order: order.id, total: order.total, pieces: order.items.reduce((n, i) => n + i.quantity, 0) } });
     addOrder(order);
     try {
       sessionStorage.setItem("sg_last_order", order.id);
@@ -101,8 +103,10 @@ export default function CheckoutForm({ mode, testKeys = false }: { mode: Payment
     }
 
     setMessage(null);
+    const ids = analyticsIds();
     const input: CheckoutInput = { fields, delivery, lines: cart };
     const key = JSON.stringify(input);
+    input.visit = ids ? { visitorId: ids.visitorId, sessionId: ids.sessionId } : null;
     let start: StartResult;
     if (pending.current?.key === key) {
       start = pending.current.start;
@@ -117,8 +121,10 @@ export default function CheckoutForm({ mode, testKeys = false }: { mode: Payment
     if (!start.ok) {
       setStatus("idle");
       setMessage({ tone: "error", text: start.error });
+      track("checkout_start", { data: { ok: false, error: start.error.slice(0, 120), total } });
       return;
     }
+    if (pending.current?.key !== key) track("checkout_start", { data: { ok: true, order: start.number, total: start.total } });
 
     if (start.mode === "demo") {
       finish({
@@ -161,6 +167,7 @@ export default function CheckoutForm({ mode, testKeys = false }: { mode: Payment
       return;
     }
     if (result.status === "closed") {
+      track(result.lastError ? "payment_failed" : "payment_closed", { data: { order: start.number, reason: result.lastError?.slice(0, 120) } });
       setStatus("idle");
       setMessage(
         result.lastError

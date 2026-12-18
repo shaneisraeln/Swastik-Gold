@@ -20,6 +20,8 @@ export type CheckoutInput = {
   fields: CheckoutFields;
   delivery: Delivery;
   lines: CartLine[];
+  /** Analytics visit, so an abandoned checkout can be traced to its visit. */
+  visit?: { visitorId: string; sessionId: string } | null;
 };
 
 export const STATES = [

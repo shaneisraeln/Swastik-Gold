@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Loader from "@/components/Loader";
+import PageTracker from "@/components/PageTracker";
 import TopMenu from "@/components/TopMenu";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
@@ -19,6 +21,9 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CartDrawer />
+        <Suspense fallback={null}>
+          <PageTracker />
+        </Suspense>
       </StoreProvider>
     </CatalogProvider>
   );

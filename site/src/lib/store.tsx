@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { track } from "./analytics";
 
 export type CartLine = {
   productId: string;
@@ -117,6 +118,7 @@ const same = (a: CartLine, id: string, v: string | null) => a.productId === id &
 
 const actions = {
   addToCart(productId: string, variant: string | null, quantity = 1) {
+    track("add_to_cart", { productId, data: { variant, quantity } });
     cartStore.set((prev) =>
       prev.some((l) => same(l, productId, variant))
         ? prev.map((l) => (same(l, productId, variant) ? { ...l, quantity: Math.min(10, l.quantity + quantity) } : l))
@@ -124,6 +126,7 @@ const actions = {
     );
   },
   setQuantity(productId: string, variant: string | null, quantity: number) {
+    if (quantity <= 0) track("remove_from_cart", { productId, data: { variant } });
     cartStore.set((prev) =>
       quantity <= 0
         ? prev.filter((l) => !same(l, productId, variant))
@@ -131,12 +134,14 @@ const actions = {
     );
   },
   removeFromCart(productId: string, variant: string | null) {
+    track("remove_from_cart", { productId, data: { variant } });
     cartStore.set((prev) => prev.filter((l) => !same(l, productId, variant)));
   },
   clearCart() {
     cartStore.set(() => []);
   },
   toggleWishlist(productId: string) {
+    track(wishlistStore.get().includes(productId) ? "wishlist_remove" : "wishlist_add", { productId });
     wishlistStore.set((prev) => (prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]));
   },
   addOrder(order: Order) {

@@ -32,6 +32,7 @@ export type StartResult =
   | { ok: false; error: string; unavailable?: string[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const visitId = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : null);
 
 type ProductForSale = {
   id: string;
@@ -123,7 +124,12 @@ export async function startCheckout(input: CheckoutInput): Promise<StartResult> 
   const f = input.fields;
   const db = serviceClient();
   let order: { id: string; number: string } | null = null;
-  for (let attempt = 0; attempt < 5 && !order; attempt++) {
+  // Link to the analytics visit (columns added by 0003_analytics.sql; skipped if that has not been run).
+  let visit: Record<string, string | null> = {
+    visitor_id: visitId(input.visit?.visitorId),
+    session_id: visitId(input.visit?.sessionId),
+  };
+  for (let attempt = 0; attempt < 6 && !order; attempt++) {
     const number = `SG-${randomInt(100000, 1000000)}`;
     const res = await db
       .from("orders")
@@ -140,6 +146,7 @@ export async function startCheckout(input: CheckoutInput): Promise<StartResult> 
           pincode: f.pincode.trim(),
         },
         delivery: input.delivery === "express" ? "express" : "standard",
+        ...visit,
         subtotal,
         shipping,
         total,
@@ -147,6 +154,10 @@ export async function startCheckout(input: CheckoutInput): Promise<StartResult> 
       .select("id, number")
       .single();
     if (res.error?.code === "23505") continue; // order number taken, draw another
+    if (res.error && Object.keys(visit).length && /visitor_id|session_id/.test(res.error.message)) {
+      visit = {};
+      continue;
+    }
     if (res.error) {
       console.error("orders insert failed", res.error.message);
       return { ok: false, error: "We could not start your order. Please try again." };
