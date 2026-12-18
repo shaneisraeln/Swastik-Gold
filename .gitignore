@@ -9,3 +9,6 @@ Thumbs.db
 
 # Next.js build caches wherever a tool drops them
 **/.next/
+
+# Local secrets (keys live in site/.env.local, which site/.gitignore already covers)
+razorpay-keys.env
