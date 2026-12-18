@@ -7,13 +7,19 @@ import { DoubleRule, Ornament } from "@/components/Ornament";
 import Reveal from "@/components/Reveal";
 import { getCategories, getCategory, getProductsByCategory } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  return getCategories().map((c) => ({ category: c.slug }));
+// Categories and pieces added in the admin after a deploy were not prebuilt. Render them fully
+// (the catalogue is cached) on their first visit instead of serving an empty shell.
+export const ensureStatic = "navigation";
+
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  // Cache Components needs at least one param; the placeholder renders a 404.
+  return categories.length ? categories.map((c) => ({ category: c.slug })) : [{ category: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[category]">): Promise<Metadata> {
   const { category: slug } = await params;
-  const category = getCategory(slug);
+  const category = await getCategory(slug);
   if (!category) return {};
   return {
     title: category.name,
@@ -25,11 +31,11 @@ export async function generateMetadata({ params }: PageProps<"/[category]">): Pr
 
 export default async function CategoryPage({ params }: PageProps<"/[category]">) {
   const { category: slug } = await params;
-  const category = getCategory(slug);
+  const category = await getCategory(slug);
   if (!category) notFound();
 
-  const products = getProductsByCategory(category.slug);
-  const others = getCategories().filter((c) => c.slug !== category.slug);
+  const products = await getProductsByCategory(category.slug);
+  const others = (await getCategories()).filter((c) => c.slug !== category.slug);
 
   return (
     <>

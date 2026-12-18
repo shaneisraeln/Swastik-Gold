@@ -7,7 +7,7 @@ import LoaderController from "./LoaderController";
  *  - this is the first page view of the session.
  * It also carries a fail-safe so the loader can never trap the page if the app bundle fails.
  */
-export const loaderBootScript = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem('sg_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('sg_seen','1');d.classList.add('sg-loading');setTimeout(function(){d.classList.remove('sg-loading','sg-loader-exit')},4500)}catch(e){}})();`;
+export const loaderBootScript = `(function(){try{var d=document.documentElement;if(location.pathname.indexOf('/admin')===0||sessionStorage.getItem('sg_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('sg_seen','1');d.classList.add('sg-loading');setTimeout(function(){d.classList.remove('sg-loading','sg-loader-exit')},4500)}catch(e){}})();`;
 
 const WORDS = ["Swastik", "Gold"];
 const STEP_MS = 95; // ~1.2s for all letters, left to right

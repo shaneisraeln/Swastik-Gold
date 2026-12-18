@@ -2,7 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useState } from "react";
-import type { ImageRef } from "@/lib/catalog";
+import type { ImageRef } from "@/lib/catalog-types";
 import PlaceholderImage from "./PlaceholderImage";
 
 /**

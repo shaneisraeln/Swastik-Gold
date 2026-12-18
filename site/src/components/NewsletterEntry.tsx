@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { Product } from "@/lib/catalog";
-import { productHref } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog-types";
+import { mainImage, productHref } from "@/lib/catalog-types";
 import { formatINR } from "@/lib/site";
 import PlaceholderImage from "./PlaceholderImage";
 
@@ -21,7 +21,7 @@ export default function NewsletterEntry({
   feature?: boolean;
 }) {
   const href = productHref(product);
-  const image = feature ? product.featureImage ?? product.images[0] : product.images[0];
+  const image = feature ? product.featureImage ?? mainImage(product) : mainImage(product);
 
   const photo = (
     <figure className={feature ? "md:w-[58%]" : "mx-auto w-full max-w-sm lg:w-[46%] lg:max-w-none"}>

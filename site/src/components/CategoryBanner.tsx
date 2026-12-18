@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/catalog";
+import type { Category } from "@/lib/catalog-types";
 import PlaceholderImage from "./PlaceholderImage";
 
 /** ~70% screen-height banner with the menu bar over it (PRD §8). */

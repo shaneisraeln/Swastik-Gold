@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog-types";
 import { formatINR, site, whatsappLink } from "@/lib/site";
 import { useStore } from "@/lib/store";
 import { HeartIcon, WhatsAppIcon } from "./Icons";

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { getProductById, toSummary } from "@/lib/catalog";
+import { toSummary } from "@/lib/catalog-types";
+import { useCatalog } from "@/lib/catalog-context";
 import { useStore } from "@/lib/store";
 
 export default function WishlistView() {
   const { wishlist, ready } = useStore();
+  const { productById } = useCatalog();
   if (!ready) return null;
 
-  const products = wishlist.map(getProductById).filter((p) => p !== undefined);
+  const products = wishlist.map(productById).filter((p) => p !== undefined);
 
   if (products.length === 0) {
     return (

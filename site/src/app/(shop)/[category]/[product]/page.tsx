@@ -6,16 +6,24 @@ import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
 import { DoubleRule, RuledHeading } from "@/components/Ornament";
 import Reveal from "@/components/Reveal";
-import { getCategory, getProduct, getProducts, getRelated, toSummary } from "@/lib/catalog";
+import { getCatalog, mainImage, getCategory, getProduct, getProducts, relatedProducts, toSummary } from "@/lib/catalog";
 import { formatINR, site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return getProducts().map((p) => ({ category: p.category, product: p.slug }));
+// Categories and pieces added in the admin after a deploy were not prebuilt. Render them fully
+// (the catalogue is cached) on their first visit instead of serving an empty shell.
+export const ensureStatic = "navigation";
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+  // Cache Components needs at least one param; the placeholder renders a 404.
+  return products.length
+    ? products.map((p) => ({ category: p.category, product: p.slug }))
+    : [{ category: "__none__", product: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[category]/[product]">): Promise<Metadata> {
   const { category, product: slug } = await params;
-  const product = getProduct(category, slug);
+  const product = await getProduct(category, slug);
   if (!product) return {};
   const img = product.images[0]?.src;
   return {
@@ -32,11 +40,11 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[produ
 
 export default async function ProductPage({ params }: PageProps<"/[category]/[product]">) {
   const { category: categorySlug, product: slug } = await params;
-  const product = getProduct(categorySlug, slug);
-  const category = getCategory(categorySlug);
+  const product = await getProduct(categorySlug, slug);
+  const category = await getCategory(categorySlug);
   if (!product || !category) notFound();
 
-  const related = getRelated(product, 4);
+  const related = relatedProducts(await getCatalog(), product, 4);
 
   // Product structured data (PRD §13).
   const jsonLd = {
@@ -70,7 +78,7 @@ export default async function ProductPage({ params }: PageProps<"/[category]/[pr
       </nav>
 
       <div className="mx-auto mt-6 grid max-w-[1280px] gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <ProductGallery images={product.images} name={product.name} />
+        <ProductGallery images={product.images.length ? product.images : [mainImage(product)]} name={product.name} />
 
         <div className="lg:pt-4">
           <h1 className="font-display text-5xl leading-[1.05] sm:text-6xl">{product.name}</h1>

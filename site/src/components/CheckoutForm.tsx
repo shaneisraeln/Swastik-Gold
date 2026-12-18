@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getProductById } from "@/lib/catalog";
+import { mainImage } from "@/lib/catalog-types";
+import { useCatalog } from "@/lib/catalog-context";
 import { PAYMENT_METHODS, startPayment, type PaymentMethod } from "@/lib/payments";
 import { formatINR, site } from "@/lib/site";
 import { useStore, type Order } from "@/lib/store";
@@ -52,6 +53,7 @@ function makeOrderId() {
 export default function CheckoutForm() {
   const router = useRouter();
   const { ready, clearCart, addOrder, cart } = useStore();
+  const { productById } = useCatalog();
   const { lines, subtotal } = useCartLines();
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
@@ -94,7 +96,7 @@ export default function CheckoutForm() {
 
     // Re-check stock at payment (PRD §13). With a backend this happens on the server.
     const unavailable = cart.find((l) => {
-      const p = getProductById(l.productId);
+      const p = productById(l.productId);
       if (!p || !p.inStock) return true;
       if (l.variant) return (p.variants.find((v) => v.label === l.variant)?.stock ?? 0) < l.quantity;
       return false;
@@ -210,7 +212,7 @@ export default function CheckoutForm() {
             {lines.map(({ line, product }) => (
               <li key={`${line.productId}-${line.variant}`} className="flex items-center gap-4 py-4">
                 <div className="w-14 shrink-0">
-                  <PlaceholderImage image={product.images[0]} ratio="4 / 5" label="4:5" sizes="56px" />
+                  <PlaceholderImage image={mainImage(product)} ratio="4 / 5" label="4:5" sizes="56px" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-display leading-tight">{product.name}</p>

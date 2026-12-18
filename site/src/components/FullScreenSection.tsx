@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Category } from "@/lib/catalog";
+import type { Category } from "@/lib/catalog-types";
 import ArtDirectedImage from "./ArtDirectedImage";
 
 /** One category, one big photo, one button (PRD §7). */

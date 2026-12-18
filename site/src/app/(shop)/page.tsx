@@ -3,11 +3,12 @@ import FullScreenSection from "@/components/FullScreenSection";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import { RuledHeading } from "@/components/Ornament";
-import { getCategories, getHomeSelection, toSummary } from "@/lib/catalog";
+import { getCatalog, homeSelection, toSummary } from "@/lib/catalog";
 
-export default function HomePage() {
-  const categories = getCategories();
-  const selection = getHomeSelection();
+export default async function HomePage() {
+  const catalog = await getCatalog();
+  const { categories } = catalog;
+  const selection = homeSelection(catalog);
 
   return (
     <div data-snap-page>

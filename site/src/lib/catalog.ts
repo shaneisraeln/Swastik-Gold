@@ -1,98 +1,61 @@
-import data from "@/data/catalog.json";
+// Server-side catalogue reads. Cached and tagged "catalog"; admin saves call updateTag("catalog").
+import { cacheLife, cacheTag } from "next/cache";
+import sample from "@/data/catalog.json";
+import type { Catalog, Category, Product } from "./catalog-types";
+import { rowToCategory, rowToProduct, type CategoryRow, type ProductRow } from "./catalog-db";
+import { publicClient } from "./supabase/public";
+import { supabaseConfigured } from "./supabase/config";
 
-export type ImageRef = { src: string | null; alt: string };
+export * from "./catalog-types";
 
-export type Variant = { label: string; stock: number };
+export const CATALOG_TAG = "catalog";
 
-export type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  order: number;
-  intro: string;
-  catalogueIntro: string;
-  banner: ImageRef;
-  homeImage: { mobile: ImageRef; desktop: ImageRef };
-};
+async function loadFromSupabase(): Promise<Catalog> {
+  const db = publicClient();
+  const [cats, prods] = await Promise.all([
+    db.from("categories").select("*").order("sort_order").order("name"),
+    db.from("products").select("*").order("created_at", { ascending: false }),
+  ]);
+  if (cats.error) throw new Error(`Could not load categories: ${cats.error.message}`);
+  if (prods.error) throw new Error(`Could not load products: ${prods.error.message}`);
 
-export type Product = {
-  id: string;
-  sample?: boolean;
-  name: string;
-  slug: string;
-  category: string;
-  price: number;
-  story: string;
-  description: string;
-  material: string;
-  details: { size: string; weight: string; care: string };
-  variantLabel: string | null;
-  variants: Variant[];
-  images: ImageRef[];
-  /** Optional 3:2 crop for catalogue entries that span both columns; falls back to images[0]. */
-  featureImage?: ImageRef;
-  inStock: boolean;
-  featured: boolean;
-  created: string;
-};
-
-const categories = (data.categories as Category[]).slice().sort((a, b) => a.order - b.order);
-const products = data.products as Product[];
-
-export function getCategories(): Category[] {
-  return categories;
+  const categories = (cats.data as CategoryRow[]).map(rowToCategory);
+  const slugById = new Map((cats.data as CategoryRow[]).map((c) => [c.id, c.slug]));
+  const products = (prods.data as ProductRow[])
+    .filter((p) => slugById.has(p.category_id))
+    .map((p) => rowToProduct(p, slugById.get(p.category_id)!));
+  return { categories, products };
 }
 
-export function getCategory(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
+function loadSample(): Catalog {
+  const categories = (sample.categories as Category[]).slice().sort((a, b) => a.order - b.order);
+  return { categories, products: sample.products as Product[] };
 }
 
-export function getProducts(): Product[] {
-  return products;
+/** The whole published catalogue: one cached read shared by every page. */
+export async function getCatalog(): Promise<Catalog> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  return supabaseConfigured ? loadFromSupabase() : loadSample();
 }
 
-export function getProductsByCategory(slug: string): Product[] {
-  return products.filter((p) => p.category === slug);
+export async function getCategories(): Promise<Category[]> {
+  return (await getCatalog()).categories;
 }
 
-export function getProduct(categorySlug: string, productSlug: string): Product | undefined {
-  return products.find((p) => p.category === categorySlug && p.slug === productSlug);
+export async function getCategory(slug: string): Promise<Category | undefined> {
+  return (await getCategories()).find((c) => c.slug === slug);
 }
 
-export function getProductById(id: string): Product | undefined {
-  return products.find((p) => p.id === id);
+export async function getProducts(): Promise<Product[]> {
+  return (await getCatalog()).products;
 }
 
-export function productHref(p: Pick<Product, "category" | "slug">): string {
-  return `/${p.category}/${p.slug}`;
+export async function getProductsByCategory(slug: string): Promise<Product[]> {
+  return (await getProducts()).filter((p) => p.category === slug);
 }
 
-/** Eight pieces for the home page list: two from each category, featured first. */
-export function getHomeSelection(): Product[] {
-  return categories.flatMap((c) =>
-    getProductsByCategory(c.slug)
-      .slice()
-      .sort((a, b) => Number(b.featured) - Number(a.featured))
-      .slice(0, 2),
-  );
-}
-
-export function getRelated(p: Product, count = 4): Product[] {
-  return getProductsByCategory(p.category)
-    .filter((x) => x.id !== p.id)
-    .slice(0, count);
-}
-
-/** Minimal, serialisable shape for client components (cart, wishlist, search). */
-export type ProductSummary = {
-  id: string;
-  name: string;
-  slug: string;
-  category: string;
-  price: number;
-  image: ImageRef;
-};
-
-export function toSummary(p: Product): ProductSummary {
-  return { id: p.id, name: p.name, slug: p.slug, category: p.category, price: p.price, image: p.images[0] };
+export async function getProduct(categorySlug: string, productSlug: string): Promise<Product | undefined> {
+  return (await getProducts()).find((p) => p.category === categorySlug && p.slug === productSlug);
 }

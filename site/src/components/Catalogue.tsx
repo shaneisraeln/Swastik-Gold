@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog-types";
 import NewsletterEntry from "./NewsletterEntry";
 import { Ornament } from "./Ornament";
 import Reveal from "./Reveal";

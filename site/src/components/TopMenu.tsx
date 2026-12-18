@@ -4,26 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { getCategories } from "@/lib/catalog";
+import { useCatalog } from "@/lib/catalog-context";
 import { useStore } from "@/lib/store";
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "./Icons";
 import SearchOverlay from "./SearchOverlay";
 
-const categories = getCategories();
 // The centre of the bar fits about five names; any further categories go under "More".
 const INLINE = 5;
-const inlineCats = categories.length > INLINE + 1 ? categories.slice(0, INLINE) : categories;
-const moreCats = categories.length > INLINE + 1 ? categories.slice(INLINE) : [];
-const heroPaths = new Set(["/", ...categories.map((c) => `/${c.slug}`)]);
 
 export default function TopMenu() {
   const pathname = usePathname();
+  const { categories } = useCatalog();
+  const split = categories.length > INLINE + 1;
+  const inlineCats = split ? categories.slice(0, INLINE) : categories;
+  const moreCats = split ? categories.slice(INLINE) : [];
+  const overHero = pathname === "/" || categories.some((c) => pathname === `/${c.slug}`);
   const { cartCount, wishlist, setCartOpen, ready } = useStore();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const overHero = heroPaths.has(pathname);
   const transparent = overHero && !scrolled && !menuOpen;
 
   useEffect(() => {

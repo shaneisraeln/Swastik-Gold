@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { getProductById, productHref } from "@/lib/catalog";
+import { mainImage, productHref } from "@/lib/catalog-types";
+import { useCatalog } from "@/lib/catalog-context";
 import { useStore } from "@/lib/store";
 import { formatINR, site } from "@/lib/site";
 import { CloseIcon } from "./Icons";
@@ -12,8 +13,9 @@ import { DoubleRule } from "./Ornament";
 
 export function useCartLines() {
   const { cart } = useStore();
+  const { productById } = useCatalog();
   const lines = cart
-    .map((l) => ({ line: l, product: getProductById(l.productId) }))
+    .map((l) => ({ line: l, product: productById(l.productId) }))
     .filter((x): x is { line: typeof x.line; product: NonNullable<typeof x.product> } => Boolean(x.product));
   const subtotal = lines.reduce((s, x) => s + x.product.price * x.line.quantity, 0);
   return { lines, subtotal };
@@ -86,7 +88,7 @@ export default function CartDrawer() {
                   {lines.map(({ line, product }) => (
                     <li key={`${line.productId}-${line.variant}`} className="flex gap-4 py-5">
                       <Link href={productHref(product)} onClick={() => setCartOpen(false)} className="w-20 shrink-0">
-                        <PlaceholderImage image={product.images[0]} ratio="4 / 5" label="4:5" sizes="80px" />
+                        <PlaceholderImage image={mainImage(product)} ratio="4 / 5" label="4:5" sizes="80px" />
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-3">

@@ -4,8 +4,8 @@ import { site, whatsappLink } from "@/lib/site";
 import { InstagramIcon, WhatsAppIcon } from "./Icons";
 import { Ornament } from "./Ornament";
 
-export default function Footer() {
-  const categories = getCategories();
+export default async function Footer() {
+  const categories = await getCategories();
   return (
     <footer className="surface-dark">
       <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-16 sm:px-6 lg:px-10">

@@ -1,12 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import data from "@/data/catalog.json";
+import { createServerClient } from "@supabase/ssr";
+import sample from "@/data/catalog.json";
+import { supabaseAnonKey, supabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 
-// With Cache Components, notFound() inside a page streams after a 200 header has been sent.
-// For real 404s on unknown category/product URLs (SEO, analytics), check slugs here first
-// and rewrite to a path that matches no route, which Next answers with a 404 status.
+// Two jobs:
+// 1. /admin: refresh the Supabase session cookie so signed-in owners stay signed in.
+// 2. Shop: with Cache Components, notFound() inside a page streams after a 200 header has been sent.
+//    For real 404s on unknown category/product URLs (SEO, analytics), check slugs here first and
+//    rewrite to a path that matches no route, which Next answers with a 404 status.
 
 // Top-level static routes in src/app. Add new pages here.
 const STATIC_PAGES = new Set([
+  "admin",
   "collection",
   "wishlist",
   "checkout",
@@ -20,24 +25,100 @@ const STATIC_PAGES = new Set([
   "style-guide",
 ]);
 
-const categories = new Set(data.categories.map((c) => c.slug));
-const products = new Set(data.products.map((p) => `${p.category}/${p.slug}`));
+type Slugs = { categories: Set<string>; products: Set<string> };
 
-export function proxy(request: NextRequest) {
+const TTL_MS = 60_000; // known slugs are trusted for a minute
+const RETRY_MS = 5_000; // an unknown slug triggers a fresh lookup at most this often
+let slugs: Slugs | null = null;
+let loadedAt = 0;
+
+function sampleSlugs(): Slugs {
+  return {
+    categories: new Set(sample.categories.map((c) => c.slug)),
+    products: new Set(sample.products.map((p) => `${p.category}/${p.slug}`)),
+  };
+}
+
+async function fetchSlugs(): Promise<Slugs | null> {
+  if (!supabaseConfigured) return sampleSlugs();
+  try {
+    const headers = { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` };
+    const [cats, prods] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/categories?select=id,slug`, { headers, cache: "no-store" }),
+      fetch(`${supabaseUrl}/rest/v1/products?select=slug,category_id`, { headers, cache: "no-store" }),
+    ]);
+    if (!cats.ok || !prods.ok) return null;
+    const c = (await cats.json()) as { id: string; slug: string }[];
+    const p = (await prods.json()) as { slug: string; category_id: string }[];
+    const slugById = new Map(c.map((x) => [x.id, x.slug]));
+    return {
+      categories: new Set(c.map((x) => x.slug)),
+      products: new Set(p.filter((x) => slugById.has(x.category_id)).map((x) => `${slugById.get(x.category_id)}/${x.slug}`)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Cached slug lists; `fresh` is true only when they were fetched during this call. */
+async function currentSlugs(forceFresh: boolean): Promise<{ slugs: Slugs | null; fresh: boolean }> {
+  const age = Date.now() - loadedAt;
+  if (!slugs || age > TTL_MS || (forceFresh && age > RETRY_MS)) {
+    const next = await fetchSlugs();
+    if (next) {
+      slugs = next;
+      loadedAt = Date.now();
+      return { slugs, fresh: true };
+    }
+  }
+  return { slugs, fresh: !supabaseConfigured }; // the sample catalogue never changes
+}
+
+const isKnown = (s: Slugs, segments: string[]) =>
+  (segments.length === 1 && s.categories.has(segments[0])) ||
+  (segments.length === 2 && s.products.has(`${segments[0]}/${segments[1]}`));
+
+async function refreshAdminSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  if (!supabaseConfigured) return response;
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  await supabase.auth.getUser(); // refreshes the session cookie if it is close to expiry
+  return response;
+}
+
+export async function proxy(request: NextRequest) {
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   const [first] = segments;
 
-  if (STATIC_PAGES.has(first)) return NextResponse.next();
+  if (first === "admin") return refreshAdminSession(request);
+  if (STATIC_PAGES.has(first) || segments.length > 2) return NextResponse.next();
 
-  const known =
-    (segments.length === 1 && categories.has(first)) ||
-    (segments.length === 2 && products.has(`${segments[0]}/${segments[1]}`));
+  const cached = await currentSlugs(false);
+  if (cached.slugs && isKnown(cached.slugs, segments)) return NextResponse.next();
+  if (cached.fresh) return NextResponse.rewrite(new URL("/_404/not/found", request.url));
 
-  if (known) return NextResponse.next();
+  // Possibly added in the admin since the last lookup: look again before declaring a 404.
+  const again = await currentSlugs(true);
+  // Lookup failed or was throttled: let the page decide (it still renders "not found").
+  if (!again.fresh || !again.slugs) return NextResponse.next();
+  if (isKnown(again.slugs, segments)) return NextResponse.next();
   return NextResponse.rewrite(new URL("/_404/not/found", request.url));
 }
 
 export const config = {
-  // One- or two-segment page URLs only; skip Next internals and files with an extension.
-  matcher: ["/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$)[^/]+)", "/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$)[^/]+/[^/]+)"],
+  matcher: [
+    "/admin/:path*",
+    // One- or two-segment page URLs; skip Next internals and files with an extension.
+    "/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$)[^/]+)",
+    "/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$)[^/]+/[^/]+)",
+  ],
 };

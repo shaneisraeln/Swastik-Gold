@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ProductSummary, ImageRef } from "@/lib/catalog";
-import { productHref } from "@/lib/catalog";
+import type { ProductSummary, ImageRef } from "@/lib/catalog-types";
+import { productHref } from "@/lib/catalog-types";
 import { formatINR } from "@/lib/site";
 import { useStore } from "@/lib/store";
 import PlaceholderImage from "./PlaceholderImage";

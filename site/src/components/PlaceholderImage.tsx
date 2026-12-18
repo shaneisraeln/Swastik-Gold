@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { ImageRef } from "@/lib/catalog";
+import type { ImageRef } from "@/lib/catalog-types";
 
 type Props = {
   image: ImageRef;

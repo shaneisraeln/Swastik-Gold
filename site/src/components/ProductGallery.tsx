@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { ImageRef } from "@/lib/catalog";
+import type { ImageRef } from "@/lib/catalog-types";
 import PlaceholderImage from "./PlaceholderImage";
 import { CloseIcon } from "./Icons";
 

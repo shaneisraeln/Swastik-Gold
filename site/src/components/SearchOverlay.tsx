@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { getCategories, getProducts, productHref } from "@/lib/catalog";
+import { mainImage, productHref } from "@/lib/catalog-types";
+import { useCatalog } from "@/lib/catalog-context";
 import { formatINR } from "@/lib/site";
 import { CloseIcon, SearchIcon } from "./Icons";
 import PlaceholderImage from "./PlaceholderImage";
 
-const products = getProducts();
-const categoryName = Object.fromEntries(getCategories().map((c) => [c.slug, c.name]));
 
 /** Search by product name (F13). Client-side over the catalogue; fine for a boutique-sized store. */
 export default function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
+  const { products, categoryName } = useCatalog();
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,11 +35,11 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
     const terms = q.split(/\s+/);
     return products
       .filter((p) => {
-        const hay = `${p.name} ${categoryName[p.category]}`.toLowerCase();
+        const hay = `${p.name} ${categoryName(p.category)}`.toLowerCase();
         return terms.every((t) => hay.includes(t));
       })
       .slice(0, 12);
-  }, [query]);
+  }, [query, products, categoryName]);
 
   return (
     <AnimatePresence>
@@ -86,11 +86,11 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                 <li key={p.id}>
                   <Link href={productHref(p)} onClick={onClose} className="flex items-center gap-4 py-3 hover:bg-parchment-deep/60">
                     <div className="w-16 shrink-0">
-                      <PlaceholderImage image={p.images[0]} ratio="4 / 5" label="4:5" sizes="64px" />
+                      <PlaceholderImage image={mainImage(p)} ratio="4 / 5" label="4:5" sizes="64px" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-display truncate text-xl">{p.name}</p>
-                      <p className="label-caps mt-1 text-ink-soft">{categoryName[p.category]}</p>
+                      <p className="label-caps mt-1 text-ink-soft">{categoryName(p.category)}</p>
                     </div>
                     <p className="whitespace-nowrap">{formatINR(p.price)}</p>
                   </Link>

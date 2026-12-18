@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import Loader, { loaderBootScript } from "@/components/Loader";
-import TopMenu from "@/components/TopMenu";
-import Footer from "@/components/Footer";
-import CartDrawer from "@/components/CartDrawer";
-import { StoreProvider } from "@/lib/store";
+import { loaderBootScript } from "@/components/Loader";
 import { site } from "@/lib/site";
 
 // Two families only, self-hosted and preloaded by next/font (PRD §13).
@@ -50,17 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderBootScript }} />
       </head>
-      <body className="flex min-h-svh flex-col">
-        <StoreProvider>
-          <Loader />
-          <TopMenu />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CartDrawer />
-        </StoreProvider>
-      </body>
+      <body className="flex min-h-svh flex-col">{children}</body>
     </html>
   );
 }
