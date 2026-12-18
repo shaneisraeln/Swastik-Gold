@@ -33,13 +33,27 @@ sample catalogue in `src/data/catalog.json` and `/admin` shows setup steps.
 
 ### Using the admin
 
-- **Products:** add, edit, hide/show (Live/Hidden), mark out of stock, delete. Photos upload straight from the
-  form; the first photo is the main one. Saving updates the shop immediately.
-- **Categories:** add, rename, reorder (↑/↓ sets the menu and home-page order), hide, set banner and home photos.
-  A category can only be deleted once it has no pieces.
+- **Overview** (`/admin`): live, hidden and sold-out counts, a to-do list (sample pieces, pieces without
+  photos or description, hidden categories) and recent edits. Every count opens the matching list.
+- **Products:** search, filter (Live, Hidden, Sold out, Featured, No photos, No description, Sample), sort.
+  Click a price to change it in place; Live/Hidden and In stock/Sold out switch with one click. The ⋯ menu
+  duplicates a piece. **Tick several pieces** to show, hide, mark in stock or sold out, feature, move to another
+  category, change prices (set, ± %, ± ₹, optional rounding to ₹10) or delete them together.
+  "Download as a spreadsheet" exports what is shown (or ticked).
+- **Add a piece:** photos first; "Save & add another" keeps the category for the next one; Ctrl+S saves; the
+  page warns before leaving with unsaved changes. Large phone photos are shrunk in the browser before upload.
+- **Add many** (`/admin/products/bulk`):
+  - *From photos:* choose a category and starting price, drop in any number of photos. Files named
+    `jhumka-1.jpg`, `jhumka-2.jpg` become one piece called "Jhumka"; camera names (IMG_2041) are left for you
+    to name. Adjust names and prices on the grid, then add them (hidden by default, with a one-click "show all").
+  - *From a spreadsheet:* download the template, fill it in Excel or Google Sheets, then choose the CSV or paste
+    the cells. Rows are checked before import. Existing pieces can be skipped, updated (only the filled-in
+    columns change) or added again. Export → edit → import with "Update" is the quickest way to change many
+    prices or stock levels.
+- **Categories:** reorder (sets the menu and home-page order), show/hide, banner thumbnails, live counts and
+  "+ Piece" to add straight into a category. A category can only be deleted once it has no pieces.
 - **Photo sizes** (PRD §10): product photos 1200×1500 (4:5), optional feature photo 1800×1200 (3:2), category
-  banner 2400×1350, home section 1080×1920 (phone) and 2400×1350 (desktop). Upload one large original (JPG, PNG,
-  WebP or AVIF, under 15 MB); the site serves resized versions automatically.
+  banner 2400×1350, home section 1080×1920 (phone) and 2400×1350 (desktop). JPG, PNG, WebP or AVIF.
 - Replace or delete every **SAMPLE** piece before launch.
 
 Business details (WhatsApp number, Instagram, email, delivery fees) are in `src/lib/site.ts`.

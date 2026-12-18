@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { saveProduct, type FormState } from "@/lib/admin/actions";
 import type { ProductRow } from "@/lib/catalog-db";
 import { slugify, type Variant } from "@/lib/catalog-types";
@@ -14,20 +14,58 @@ export default function ProductForm({
   product,
   categories,
   justCreated,
+  initialCategoryId,
+  addedName,
 }: {
   product: ProductRow | null;
   categories: CategoryOption[];
   justCreated?: boolean;
+  initialCategoryId?: string;
+  /** Name of the piece just added with "Save & add another". */
+  addedName?: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, {});
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
-  const [categoryId, setCategoryId] = useState(product?.category_id ?? categories[0]?.id ?? "");
+  const [categoryId, setCategoryId] = useState(
+    product?.category_id ?? (categories.some((c) => c.id === initialCategoryId) ? initialCategoryId! : categories[0]?.id ?? ""),
+  );
   const [variants, setVariants] = useState<Variant[]>(product?.variants ?? []);
   const fe = state.fieldErrors ?? {};
   const categorySlug = categories.find((c) => c.id === categoryId)?.slug;
   const folder = `products/${product?.id ?? "new"}`;
+  const form = useRef<HTMLFormElement>(null);
+  const next = useRef<"stay" | "another">("stay");
+  const [dirty, setDirty] = useState(false);
+
+  // A successful save clears the "unsaved changes" state.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state.saved) setDirty(false);
+    else if (state.error || state.fieldErrors) setDirty(true);
+  }
+
+  // Warn before closing the tab or reloading with unsaved edits.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  // Ctrl+S / Cmd+S saves.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        form.current?.requestSubmit();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (categories.length === 0) {
     return (
@@ -41,15 +79,41 @@ export default function ProductForm({
     <form
       // Submit by hand rather than via the action prop: React resets the form after an action,
       // which would wipe the owner's edits when a save fails validation.
+      ref={form}
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        if (next.current === "another") fd.set("next", "another");
+        next.current = "stay";
+        setDirty(false);
         startTransition(() => action(fd));
       }}
+      onChange={() => setDirty(true)}
+      // Photo, size and reorder buttons change the piece without a change event.
+      onClick={(e) => (e.target as HTMLElement).closest('button[type="button"]') && setDirty(true)}
       className="space-y-8"
     >
+      {addedName && !dirty && (
+        <p className="border border-gold bg-gold/10 px-4 py-3">Added “{addedName}”. Fill in the next one.</p>
+      )}
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="variants" value={JSON.stringify(variants)} />
+
+      <Panel title="Photos">
+        <p className="font-ui text-xs text-ink-soft">
+          Same light, background and crop for every product keeps the shop looking elite. The first photo is used on cards and in the catalogue; the second shows on hover.
+        </p>
+        <ImageListField name="images" folder={folder} initial={product?.images ?? []} defaultAlt={name} />
+        <SingleImageField
+          name="feature_image"
+          label="Feature photo (optional)"
+          hint="A wide 3:2 crop, 1800 × 1200 or larger, used when this piece is featured across both catalogue columns. Without it, the main photo is cropped."
+          ratio="3 / 2"
+          folder={folder}
+          initial={product?.feature_image ?? null}
+          defaultAlt={name}
+        />
+      </Panel>
 
       <Panel title="The piece">
         <Field label="Name" name="name" error={fe.name}>
@@ -89,22 +153,6 @@ export default function ProductForm({
             }}
           />
         </Field>
-      </Panel>
-
-      <Panel title="Photos">
-        <p className="font-ui text-xs text-ink-soft">
-          Same light, background and crop for every product keeps the shop looking elite. The first photo is used on cards and in the catalogue; the second shows on hover.
-        </p>
-        <ImageListField name="images" folder={folder} initial={product?.images ?? []} defaultAlt={name} />
-        <SingleImageField
-          name="feature_image"
-          label="Feature photo (optional)"
-          hint="A wide 3:2 crop, 1800 × 1200 or larger, used when this piece is featured across both catalogue columns. Without it, the main photo is cropped."
-          ratio="3 / 2"
-          folder={folder}
-          initial={product?.feature_image ?? null}
-          defaultAlt={name}
-        />
       </Panel>
 
       <Panel title="Words">
@@ -181,8 +229,21 @@ export default function ProductForm({
         <button type="submit" className="btn-solid" disabled={pending}>
           {pending ? "Saving…" : product ? "Save changes" : "Create product"}
         </button>
+        {!product && (
+          <button type="submit" className="btn-gold text-ink" disabled={pending} onClick={() => (next.current = "another")}>
+            Save &amp; add another
+          </button>
+        )}
         <span aria-live="polite" className="text-base italic">
-          {state.error ? <span className="text-oxblood not-italic">{state.error}</span> : state.saved || justCreated ? "Saved. The shop is updated." : ""}
+          {state.error ? (
+            <span className="text-oxblood not-italic">{state.error}</span>
+          ) : dirty ? (
+            <span className="not-italic text-ink-soft">Unsaved changes · Ctrl+S saves</span>
+          ) : state.saved || justCreated ? (
+            "Saved. The shop is updated."
+          ) : (
+            ""
+          )}
         </span>
       </div>
     </form>

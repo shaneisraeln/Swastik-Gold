@@ -6,19 +6,61 @@ import { browserClient } from "@/lib/supabase/browser";
 import { PHOTO_BUCKET } from "@/lib/supabase/config";
 import PlaceholderImage from "@/components/PlaceholderImage";
 
-const MAX_MB = 15;
+const MAX_MB = 15; // bucket limit, after shrinking
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const MAX_EDGE = 2400; // px; larger than any slot on the site needs
+/** `accept` for file inputs: any image, so phones offer the camera; unreadable formats are caught below. */
+export const PHOTO_ACCEPT = "image/*";
 
-/** Uploads one file straight to Supabase Storage (the admin's session authorises it) and returns its public URL. */
-async function upload(file: File, folder: string): Promise<string> {
-  if (!TYPES.includes(file.type)) throw new Error("Use a JPG, PNG, WebP or AVIF photo.");
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Photos must be under ${MAX_MB} MB.`);
-  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+/**
+ * Shrinks large photos in the browser before upload: phone photos are often 4000+ px and
+ * 5–10 MB. Re-encodes to WebP (JPEG where the browser cannot write WebP). Small files that
+ * are already a web format are uploaded untouched.
+ */
+async function preparePhoto(file: File): Promise<Blob> {
+  const webSafe = TYPES.includes(file.type);
+  if (webSafe && file.size < 1.5 * 1024 * 1024) return file;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    if (webSafe) return file;
+    throw new Error(`“${file.name}” is not a photo this browser can read. Use JPG or PNG.`);
+  }
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const encode = (type: string) => new Promise<Blob | null>((res) => canvas.toBlob(res, type, 0.86));
+  const out = (await encode("image/webp")) ?? (await encode("image/jpeg"));
+  if (!out) return file;
+  // Keep the original if re-encoding did not help (already small and efficient).
+  return webSafe && out.size >= file.size ? file : out;
+}
+
+/** Shrinks and uploads one photo straight to Supabase Storage (the admin's session authorises it); returns its public URL. */
+export async function uploadPhoto(file: File, folder: string): Promise<string> {
+  if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(file.name)) {
+    throw new Error(`“${file.name}” is not a photo.`);
+  }
+  const blob = await preparePhoto(file);
+  if (blob.size > MAX_MB * 1024 * 1024) throw new Error(`“${file.name}” is still over ${MAX_MB} MB after shrinking.`);
+  const type = blob.type || file.type;
+  const ext = type === "image/webp" ? "webp" : type === "image/png" ? "png" : type === "image/avif" ? "avif" : "jpg";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const db = browserClient();
-  const { error } = await db.storage.from(PHOTO_BUCKET).upload(path, file, { cacheControl: "31536000", upsert: false });
+  const { error } = await db.storage.from(PHOTO_BUCKET).upload(path, blob, { cacheControl: "31536000", upsert: false, contentType: type });
   if (error) throw new Error(error.message);
   return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** Image files from a drop event or file input, in name order (photo-1, photo-2, ...). */
+export function imageFiles(list: FileList | null | undefined): File[] {
+  return Array.from(list ?? [])
+    .filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
 function useUploader(folder: string) {
@@ -29,7 +71,7 @@ function useUploader(folder: string) {
     setError("");
     try {
       const urls: string[] = [];
-      for (const f of files) urls.push(await upload(f, folder));
+      for (const f of files) urls.push(await uploadPhoto(f, folder));
       onDone(urls);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
@@ -86,7 +128,7 @@ export function SingleImageField({
           <input
             ref={input}
             type="file"
-            accept={TYPES.join(",")}
+            accept={PHOTO_ACCEPT}
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -150,11 +192,17 @@ export function ImageListField({ name, folder, initial, defaultAlt }: { name: st
             type="button"
             disabled={busy}
             onClick={() => input.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const files = imageFiles(e.dataTransfer.files);
+              if (files.length && !busy) run(files, (urls) => setImages((l) => [...l, ...urls.map((src) => ({ src, alt: defaultAlt }))]));
+            }}
             className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 border border-dashed border-gold bg-placeholder/50 p-4 text-center hover:bg-placeholder"
           >
             <span className="font-display text-4xl text-gold">+</span>
             <span className="label-caps text-[0.62rem]">{busy ? "Uploading…" : "Add photos"}</span>
-            <span className="font-ui text-[10px] text-ink-soft">1200 × 1500 or larger, 4:5</span>
+            <span className="font-ui text-[10px] text-ink-soft">Tap, or drop photos here · 4:5, 1200 × 1500 or larger</span>
           </button>
         </li>
       </ul>
@@ -162,10 +210,10 @@ export function ImageListField({ name, folder, initial, defaultAlt }: { name: st
         ref={input}
         type="file"
         multiple
-        accept={TYPES.join(",")}
+        accept={PHOTO_ACCEPT}
         className="hidden"
         onChange={(e) => {
-          const files = Array.from(e.target.files ?? []);
+          const files = imageFiles(e.target.files);
           e.target.value = "";
           if (files.length) run(files, (urls) => setImages((l) => [...l, ...urls.map((src) => ({ src, alt: defaultAlt }))]));
         }}
