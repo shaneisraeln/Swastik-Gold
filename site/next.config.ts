@@ -9,8 +9,14 @@ const supabase = (() => {
   }
 })();
 
+// NO_INDEX=1 keeps a demo or staging copy out of search engines. Remove it for the real launch.
+const noIndex = process.env.NO_INDEX === "1";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  async headers() {
+    return noIndex ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : [];
+  },
   partialPrefetching: true,
   images: {
     // Owner uploads one original; Next serves resized AVIF/WebP automatically (PRD §10).

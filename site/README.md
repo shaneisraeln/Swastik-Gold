@@ -30,7 +30,8 @@ sample catalogue in `src/data/catalog.json` and `/admin` shows setup steps.
 6. Optional: `npm run seed` loads the sample categories and pieces (marked **SAMPLE** in the admin) so the
    shop isn't empty. It refuses to run once categories exist.
 7. On Vercel, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`,
-   plus the payment settings below, then redeploy.
+   plus the payment settings below, then redeploy. For a demo or staging copy also add `NO_INDEX=1`, which keeps
+   it out of search engines (remove it and redeploy for the real launch).
 
 ## Payments (Razorpay)
 
