@@ -3,6 +3,7 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 import { requireAdminPage } from "@/lib/admin/auth";
 import type { CategoryRow, ProductRow } from "@/lib/catalog-db";
 import { formatINR } from "@/lib/site";
+import { ordersTableMissing } from "./orders/parts";
 
 export const instant = false;
 export const metadata = { title: "Overview" };
@@ -12,10 +13,13 @@ type C = Pick<CategoryRow, "id" | "name" | "slug" | "published">;
 
 export default async function OverviewPage() {
   const { supabase } = await requireAdminPage();
-  const [prods, cats] = await Promise.all([
+  const [prods, cats, toPack] = await Promise.all([
     supabase.from("products").select("id, name, price, published, in_stock, sample, images, category_id, updated_at, description").order("updated_at", { ascending: false }),
     supabase.from("categories").select("id, name, slug, published").order("sort_order").order("name"),
+    supabase.from("orders").select("id").eq("payment_status", "paid").in("fulfilment", ["new", "packed"]),
   ]);
+  const ordersOff = ordersTableMissing(toPack.error);
+  const ordersToPack = toPack.data?.length ?? 0;
   const error = prods.error ?? cats.error;
   const products = (prods.data ?? []) as P[];
   const categories = (cats.data ?? []) as C[];
@@ -28,17 +32,19 @@ export default async function OverviewPage() {
   const noWords = products.filter((p) => !p.description?.trim());
 
   const stats = [
+    { label: "Orders to pack", value: ordersToPack, href: "/admin/orders" },
     { label: "Live in the shop", value: live.length, href: "/admin/products?status=live" },
     { label: "Hidden", value: hidden.length, href: "/admin/products?status=hidden" },
     { label: "Sold out", value: soldOut.length, href: "/admin/products?status=soldout" },
-    { label: "Categories", value: categories.length, href: "/admin/categories" },
   ];
   const todo = [
+    { count: ordersToPack, text: ordersToPack === 1 ? "paid order to pack and send" : "paid orders to pack and send", href: "/admin/orders" },
     { count: samples.length, text: "sample pieces to replace or delete before launch", href: "/admin/products?status=sample" },
     { count: noPhotos.length, text: "pieces without photos", href: "/admin/products?status=nophotos" },
     { count: noWords.length, text: "pieces without a catalogue description", href: "/admin/products?status=nowords" },
     { count: categories.filter((c) => !c.published).length, text: "hidden categories", href: "/admin/categories" },
   ].filter((t) => t.count > 0);
+  if (ordersOff) todo.unshift({ count: 1, text: "step left to switch on orders: run 0002_orders.sql in Supabase", href: "/admin/orders" });
 
   const catName = new Map(categories.map((c) => [c.id, c.name]));
 

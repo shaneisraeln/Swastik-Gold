@@ -23,18 +23,59 @@ sample catalogue in `src/data/catalog.json` and `/admin` shows setup steps.
 3. In **Authentication → Sign In / Providers → Email**, turn off **Allow new users to sign up**.
    (Only listed admins can change anything either way; this just keeps strangers from creating logins.)
 4. Copy `.env.example` to `.env.local` and fill it in from **Project Settings → API**.
-   The service role key is only for the scripts below. Never commit it or give it a `NEXT_PUBLIC_` name.
+   The service role key is for the scripts below and for saving orders on the server. Never commit it or give
+   it a `NEXT_PUBLIC_` name.
 5. Create the owner's login: `npm run admin:create -- owner@example.com` (asks for a password, 10+ characters).
    Run it again for each extra admin.
 6. Optional: `npm run seed` loads the sample categories and pieces (marked **SAMPLE** in the admin) so the
    shop isn't empty. It refuses to run once categories exist.
-7. On Vercel, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`
-   (not the service role key), then redeploy.
+7. On Vercel, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`,
+   plus the payment settings below, then redeploy.
+
+## Payments (Razorpay)
+
+Customers pay by UPI, card, net banking or wallet in Razorpay's own window; card and UPI details never touch
+this site. No cash on delivery.
+
+How an order works:
+
+1. **Pay** → the server re-prices the bag from the database, re-checks stock, saves a *pending* order and opens
+   a Razorpay order for exactly that amount (browser prices are never trusted).
+2. The customer pays in the Razorpay window. Closing it or a failed attempt keeps the bag; pressing Pay again
+   reuses the same order.
+3. The server checks Razorpay's signature, reads the payment back from Razorpay (capturing it if needed) and
+   marks the order **paid**. Sized pieces (e.g. bangle sizes) lose stock at this moment.
+4. If the customer closes the page right after paying, the **webhook** marks the order paid instead. Either path
+   can run first; an order is only ever marked paid once.
+
+### Switching payments on
+
+1. In Supabase **SQL Editor**, run `supabase/migrations/0002_orders.sql` (orders tables and security rules).
+2. In the Razorpay Dashboard switch to **Test Mode**, then **Account & Settings → API Keys → Generate Key**.
+   Put the Key Id and Key Secret in `.env.local` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, and make sure
+   `SUPABASE_SERVICE_ROLE_KEY` is set. Restart `npm run dev`.
+3. Try a test order with Razorpay's test card or UPI (`success@razorpay`). It appears in **Admin → Orders**.
+4. Webhook (needs the site on a public address, so do this once it is on Vercel): **Account & Settings →
+   Webhooks → Add New Webhook**, URL `https://<your domain>/api/razorpay/webhook`, a secret of your choice,
+   events **payment.captured** and **order.paid**. Put the same secret in `RAZORPAY_WEBHOOK_SECRET`.
+5. On Vercel add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` and
+   `SUPABASE_SERVICE_ROLE_KEY` as environment variables (never with a `NEXT_PUBLIC_` name), then redeploy.
+6. Going live: once Razorpay has activated the account (KYC), generate **Live Mode** keys, swap them in on
+   Vercel, add the webhook again in Live Mode, and redeploy. Keep payment capture on **automatic** (the default).
+
+Without Razorpay keys, a local copy (`npm run dev`) runs a pretend checkout that takes no money and saves
+nothing, and a deployed site shows **Order on WhatsApp** instead of Pay.
 
 ### Using the admin
 
-- **Overview** (`/admin`): live, hidden and sold-out counts, a to-do list (sample pieces, pieces without
-  photos or description, hidden categories) and recent edits. Every count opens the matching list.
+- **Overview** (`/admin`): orders to pack, live, hidden and sold-out counts, a to-do list (orders to send,
+  sample pieces, pieces without photos or description, hidden categories) and recent edits.
+- **Orders:** tabs for To pack, On the way, Delivered, Cancelled & refunds, All paid and Unfinished (payment
+  window opened but not paid; nothing to send). Search by order number, name, phone or city. Each order shows
+  the pieces (sizes and quantities), the address with a copy button for the courier, the Razorpay payment,
+  and buttons to mark it packed → shipped (with courier and tracking number) → delivered. Ready-made WhatsApp
+  messages thank the customer or send tracking. Cancel, return, undo and "mark refunded" are under *More*.
+  Refunds themselves are issued in the Razorpay dashboard.
 - **Products:** search, filter (Live, Hidden, Sold out, Featured, No photos, No description, Sample), sort.
   Click a price to change it in place; Live/Hidden and In stock/Sold out switch with one click. The ⋯ menu
   duplicates a piece. **Tick several pieces** to show, hide, mark in stock or sold out, feature, move to another
@@ -68,17 +109,19 @@ Business details (WhatsApp number, Instagram, email, delivery fees) are in `src/
 | Category catalogue | `src/components/Catalogue.tsx`, `NewsletterEntry.tsx` |
 | Product page | `src/app/(shop)/[category]/[product]/page.tsx` |
 | Cart, wishlist, orders (browser storage) | `src/lib/store.tsx`, `src/components/CartDrawer.tsx` |
-| Checkout + payment (mock) | `src/components/CheckoutForm.tsx`, `src/lib/payments.ts` |
+| Checkout form, Razorpay window | `src/components/CheckoutForm.tsx`, `src/lib/payments.ts` |
+| Order creation and payment check (server) | `src/lib/orders/actions.ts`, `src/lib/razorpay.ts` |
+| Razorpay webhook | `src/app/api/razorpay/webhook/route.ts` |
+| Orders admin | `src/app/admin/(panel)/orders/`, `src/lib/admin/orders.ts` |
 | Real 404s for unknown URLs | `src/proxy.ts` (add new top-level pages to its list) |
 | Catalogue loading (cached, refreshed on admin save) | `src/lib/catalog.ts` |
 | Admin pages / save actions | `src/app/admin/`, `src/lib/admin/actions.ts` |
-| Database schema and security rules | `supabase/migrations/0001_catalog.sql` |
+| Database schema and security rules | `supabase/migrations/0001_catalog.sql`, `0002_orders.sql` |
 | Style guide (phase 1 check) | `/style-guide` |
 
 ## Not done yet (needs a backend or owner input)
 
-- **Razorpay:** `src/lib/payments.ts` is a mock that always succeeds. The steps to go live are in that file.
-- **Receipts** open the customer's WhatsApp or email app with the receipt filled in; sending automatically needs a server.
-- **Customer login** (F14, P2) is not built.
-- **Orders** are stored only in the customer's browser. With payments, they should be saved to Supabase and
-  listed in the admin.
+- **Receipts:** Razorpay emails the customer a payment receipt; the shop's own order email is not sent
+  automatically yet (the confirmation page offers WhatsApp and email buttons).
+- **Customer login** (F14, P2) is not built. A customer's order history lives in their browser.
+- **Cancelling** an order does not put size stock back automatically.

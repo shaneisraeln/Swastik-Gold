@@ -9,6 +9,7 @@ export const site = {
   email: "hello@example.com",
   freeDeliveryOver: 1499,
   deliveryFee: 79,
+  expressSurcharge: 120, // added to the standard charge for 2–3 day delivery
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 };
 

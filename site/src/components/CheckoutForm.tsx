@@ -2,69 +2,53 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mainImage } from "@/lib/catalog-types";
 import { useCatalog } from "@/lib/catalog-context";
-import { PAYMENT_METHODS, startPayment, type PaymentMethod } from "@/lib/payments";
-import { formatINR, site } from "@/lib/site";
+import { confirmPayment, startCheckout, type StartResult } from "@/lib/orders/actions";
+import {
+  STATES,
+  deliveryCharge,
+  validateFields,
+  type CheckoutFields,
+  type CheckoutInput,
+  type Delivery,
+  type PaymentMode,
+} from "@/lib/orders/shared";
+import { loadRazorpay, openRazorpay } from "@/lib/payments";
+import { formatINR, site, whatsappLink } from "@/lib/site";
 import { useStore, type Order } from "@/lib/store";
 import { useCartLines } from "./CartDrawer";
 import PlaceholderImage from "./PlaceholderImage";
 import { DoubleRule } from "./Ornament";
 
-const STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
-  "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
-  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
-  "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
-];
-
-type Fields = {
-  name: string;
-  email: string;
-  phone: string;
-  line1: string;
-  line2: string;
-  city: string;
-  state: string;
-  pincode: string;
-};
+type Fields = CheckoutFields;
 
 const empty: Fields = { name: "", email: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "" };
 
-function validate(f: Fields): Partial<Record<keyof Fields, string>> {
-  const e: Partial<Record<keyof Fields, string>> = {};
-  if (f.name.trim().length < 2) e.name = "Please enter your full name.";
-  if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = "Please enter a valid email address.";
-  if (!/^[6-9]\d{9}$/.test(f.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""))) e.phone = "Please enter a 10-digit Indian mobile number.";
-  if (f.line1.trim().length < 4) e.line1 = "Please enter your house and street.";
-  if (f.city.trim().length < 2) e.city = "Please enter your city.";
-  if (!f.state) e.state = "Please choose your state.";
-  if (!/^[1-9]\d{5}$/.test(f.pincode.trim())) e.pincode = "Please enter a 6-digit PIN code.";
-  return e;
-}
+type Status = "idle" | "starting" | "gateway" | "confirming" | "stuck";
 
-function makeOrderId() {
-  const n = Math.floor(100000 + Math.random() * 900000);
-  return `SG-${n}`;
-}
-
-export default function CheckoutForm() {
+export default function CheckoutForm({ mode, testKeys = false }: { mode: PaymentMode; testKeys?: boolean }) {
   const router = useRouter();
   const { ready, clearCart, addOrder, cart } = useStore();
   const { productById } = useCatalog();
   const { lines, subtotal } = useCartLines();
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
-  const [delivery, setDelivery] = useState<"standard" | "express">("standard");
-  const [payment, setPayment] = useState<PaymentMethod>("upi");
-  const [status, setStatus] = useState<"idle" | "paying" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const [delivery, setDelivery] = useState<Delivery>("standard");
+  const [status, setStatus] = useState<Status>("idle");
+  const [message, setMessage] = useState<{ text: string; tone: "error" | "note" } | null>(null);
+  // A Razorpay order can take several attempts; reuse it while the bag and details are unchanged.
+  const pending = useRef<{ key: string; start: Extract<StartResult, { mode: "razorpay" }> } | null>(null);
 
-  const standardFee = subtotal >= site.freeDeliveryOver ? 0 : site.deliveryFee;
-  const shipping = (delivery === "express" ? standardFee + 120 : standardFee);
+  useEffect(() => {
+    if (mode === "razorpay") void loadRazorpay();
+  }, [mode]);
+
+  const standardFee = deliveryCharge(subtotal, "standard");
+  const shipping = deliveryCharge(subtotal, delivery);
   const total = subtotal + shipping;
+  const busy = status !== "idle";
 
   if (!ready) return <p className="py-24 text-center italic text-ink-soft">Opening the ledger…</p>;
 
@@ -84,58 +68,7 @@ export default function CheckoutForm() {
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const errs = validate(fields);
-    setErrors(errs);
-    const first = Object.keys(errs)[0];
-    if (first) {
-      document.getElementById(`f-${first}`)?.focus();
-      return;
-    }
-
-    // Re-check stock at payment (PRD §13). With a backend this happens on the server.
-    const unavailable = cart.find((l) => {
-      const p = productById(l.productId);
-      if (!p || !p.inStock) return true;
-      if (l.variant) return (p.variants.find((v) => v.label === l.variant)?.stock ?? 0) < l.quantity;
-      return false;
-    });
-    if (unavailable) {
-      setStatus("error");
-      setMessage("One piece in your bag has just sold out. Please review your bag.");
-      return;
-    }
-
-    setStatus("paying");
-    setMessage("");
-    const result = await startPayment(payment, total);
-    if (!result.ok) {
-      setStatus("error");
-      setMessage(result.error);
-      return;
-    }
-
-    const order: Order = {
-      id: makeOrderId(),
-      date: new Date().toISOString(),
-      items: lines.map(({ line, product }) => ({ ...line, name: product.name, price: product.price })),
-      contact: { name: fields.name.trim(), email: fields.email.trim(), phone: fields.phone.trim() },
-      address: {
-        line1: fields.line1.trim(),
-        line2: fields.line2.trim(),
-        city: fields.city.trim(),
-        state: fields.state,
-        pincode: fields.pincode.trim(),
-      },
-      delivery,
-      payment: PAYMENT_METHODS.find((m) => m.id === payment)!.label,
-      paymentStatus: result.status,
-      deliveryStatus: "processing",
-      subtotal,
-      shipping,
-      total,
-    };
+  const finish = (order: Order) => {
     addOrder(order);
     try {
       sessionStorage.setItem("sg_last_order", order.id);
@@ -143,6 +76,131 @@ export default function CheckoutForm() {
     router.push("/order/confirmation");
     clearCart();
   };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy || mode === "off") return;
+    const errs = validateFields(fields);
+    setErrors(errs);
+    const first = Object.keys(errs)[0];
+    if (first) {
+      document.getElementById(`f-${first}`)?.focus();
+      return;
+    }
+
+    // Quick check against the catalogue already loaded; the server checks again before taking payment.
+    const unavailable = cart.find((l) => {
+      const p = productById(l.productId);
+      if (!p || !p.inStock) return true;
+      if (l.variant) return (p.variants.find((v) => v.label === l.variant)?.stock ?? 0) < l.quantity;
+      return false;
+    });
+    if (unavailable) {
+      setMessage({ tone: "error", text: "One piece in your bag has just sold out. Please review your bag." });
+      return;
+    }
+
+    setMessage(null);
+    const input: CheckoutInput = { fields, delivery, lines: cart };
+    const key = JSON.stringify(input);
+    let start: StartResult;
+    if (pending.current?.key === key) {
+      start = pending.current.start;
+    } else {
+      setStatus("starting");
+      try {
+        start = await startCheckout(input);
+      } catch {
+        start = { ok: false, error: "We could not reach the shop. Please check your connection and try again." };
+      }
+    }
+    if (!start.ok) {
+      setStatus("idle");
+      setMessage({ tone: "error", text: start.error });
+      return;
+    }
+
+    if (start.mode === "demo") {
+      finish({
+        id: start.number,
+        date: new Date().toISOString(),
+        items: lines.map(({ line, product }) => ({ ...line, name: product.name, price: product.price })),
+        contact: { name: fields.name.trim(), email: fields.email.trim(), phone: fields.phone.trim() },
+        address: {
+          line1: fields.line1.trim(),
+          line2: fields.line2.trim(),
+          city: fields.city.trim(),
+          state: fields.state,
+          pincode: fields.pincode.trim(),
+        },
+        delivery,
+        payment: "Demo (no money taken)",
+        paymentStatus: "paid",
+        deliveryStatus: "processing",
+        subtotal: start.subtotal,
+        shipping: start.shipping,
+        total: start.total,
+      });
+      return;
+    }
+
+    pending.current = { key, start };
+    setStatus("gateway");
+    const result = await openRazorpay({
+      keyId: start.keyId,
+      orderId: start.razorpayOrderId,
+      amount: start.amount,
+      number: start.number,
+      shopName: site.name,
+      prefill: start.prefill,
+    });
+
+    if (result.status === "unavailable") {
+      setStatus("idle");
+      setMessage({ tone: "error", text: "The secure payment window could not load. Please check your connection and try again." });
+      return;
+    }
+    if (result.status === "closed") {
+      setStatus("idle");
+      setMessage(
+        result.lastError
+          ? { tone: "error", text: `The payment did not go through (${result.lastError}). No money was taken. You can try again.` }
+          : { tone: "note", text: "Payment window closed. Your bag is saved; press Pay when you are ready." },
+      );
+      return;
+    }
+
+    setStatus("confirming");
+    pending.current = null;
+    let confirmed: Awaited<ReturnType<typeof confirmPayment>>;
+    try {
+      confirmed = await confirmPayment(result.response);
+    } catch {
+      confirmed = {
+        ok: false,
+        error: `We could not confirm the payment because the connection dropped. Please do not pay again: message us on WhatsApp with payment reference ${result.response.razorpay_payment_id}.`,
+      };
+    }
+    if (!confirmed.ok) {
+      setStatus("stuck");
+      setMessage({ tone: "error", text: confirmed.error });
+      return;
+    }
+    finish(confirmed.order);
+  };
+
+  const payLabel =
+    status === "starting" ? "Starting secure payment…"
+    : status === "gateway" ? "Complete payment in the Razorpay window"
+    : status === "confirming" ? "Confirming your payment…"
+    : status === "stuck" ? "Payment received, being checked"
+    : `Pay ${formatINR(total)}`;
+
+  const whatsappOrder = [
+    `Hello ${site.name}, I would like to order:`,
+    ...lines.map(({ line, product }) => `${product.name}${line.variant ? ` (${line.variant})` : ""} × ${line.quantity}`),
+    `Total ${formatINR(total)}`,
+  ].join("\n");
 
   return (
     <form onSubmit={submit} noValidate className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
@@ -190,17 +248,21 @@ export default function CheckoutForm() {
           <Choice name="delivery" checked={delivery === "standard"} onChange={() => setDelivery("standard")}
             label="Standard, 4–7 days" aside={standardFee === 0 ? "Free" : formatINR(standardFee)} />
           <Choice name="delivery" checked={delivery === "express"} onChange={() => setDelivery("express")}
-            label="Express, 2–3 days" aside={formatINR(standardFee + 120)} />
+            label="Express, 2–3 days" aside={formatINR(deliveryCharge(subtotal, "express"))} />
         </Section>
 
         <Section n="IV" title="Payment">
-          {PAYMENT_METHODS.map((m) => (
-            <Choice key={m.id} name="payment" checked={payment === m.id} onChange={() => setPayment(m.id)}
-              label={m.label} hint={m.hint} />
-          ))}
-          <p className="font-ui text-xs text-ink-soft">
-            Payments go through a secure hosted gateway; card details never touch this site. Test mode: no money is taken.
-          </p>
+          <div className="border border-ink/25 px-4 py-4">
+            <p className="text-lg">UPI, cards, net banking or wallets</p>
+            <p className="mt-1 font-ui text-xs text-ink-soft">
+              {mode === "demo"
+                ? "Demo mode: no payment gateway is connected on this copy of the site, so no money is taken."
+                : "You choose how to pay in Razorpay's secure window. Card and UPI details never touch this site."}
+            </p>
+            {mode === "razorpay" && testKeys && (
+              <p className="mt-2 font-ui text-xs text-oxblood">Razorpay test mode: use Razorpay&rsquo;s test card or UPI ID; no money is taken.</p>
+            )}
+          </div>
         </Section>
       </div>
 
@@ -234,14 +296,31 @@ export default function CheckoutForm() {
           </dl>
 
           {message && (
-            <p role="alert" className="mt-4 border border-oxblood/50 px-3 py-2 text-oxblood">
-              {message}
+            <p
+              role={message.tone === "error" ? "alert" : "status"}
+              className={`mt-4 border px-3 py-2 ${message.tone === "error" ? "border-oxblood/50 text-oxblood" : "border-gold text-ink-soft"}`}
+            >
+              {message.text}
             </p>
           )}
 
-          <button type="submit" disabled={status === "paying"} className="btn-solid mt-6 w-full">
-            {status === "paying" ? "Processing…" : `Pay ${formatINR(total)}`}
-          </button>
+          {mode === "off" ? (
+            <div className="mt-6 text-center">
+              <p className="italic text-ink-soft">Online payment is being set up. Until then, order on WhatsApp.</p>
+              <a href={whatsappLink(whatsappOrder)} target="_blank" rel="noopener noreferrer" className="btn-solid mt-4 w-full">
+                Order on WhatsApp
+              </a>
+            </div>
+          ) : (
+            <button type="submit" disabled={busy} aria-busy={busy && status !== "stuck"} className="btn-solid mt-6 w-full">
+              {payLabel}
+            </button>
+          )}
+          {status === "stuck" && (
+            <a href={whatsappLink(`Hello ${site.name}, my payment went through but the site could not confirm my order.`)} target="_blank" rel="noopener noreferrer" className="btn-gold mt-3 w-full text-ink">
+              Message us on WhatsApp
+            </a>
+          )}
           <p className="mt-3 text-center text-sm italic text-ink-soft">All pieces are imitation jewellery.</p>
         </div>
       </aside>

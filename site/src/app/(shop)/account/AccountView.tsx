@@ -34,7 +34,7 @@ export default function AccountView() {
               </div>
               <p className="label-caps mt-1 text-ink-soft">
                 {new Date(o.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })} ·{" "}
-                {o.paymentStatus === "paid" ? "Paid" : "Pay on delivery"} · Processing
+                {o.paymentStatus === "paid" ? "Paid" : "Payment being checked"} · Processing
               </p>
               <p className="mt-2 text-ink-soft">
                 {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}

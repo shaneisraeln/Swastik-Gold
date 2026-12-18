@@ -28,7 +28,7 @@ export default function OrderConfirmation() {
   const receipt = [
     `Swastik Gold, order ${order.id}`,
     ...order.items.map((i) => `${i.name}${i.variant ? ` (${i.variant})` : ""} × ${i.quantity}: ${formatINR(i.price * i.quantity)}`),
-    `Total: ${formatINR(order.total)} (${order.payment}${order.paymentStatus === "pending" ? ", pay on delivery" : ", paid"})`,
+    `Total: ${formatINR(order.total)} (paid by ${order.payment})`,
     `Deliver to: ${order.contact.name}, ${order.address.line1}, ${order.address.city} ${order.address.pincode}`,
   ].join("\n");
 
@@ -60,7 +60,7 @@ export default function OrderConfirmation() {
           <span className="text-xl">{formatINR(order.total)}</span>
         </div>
         <p className="mt-4 text-ink-soft">
-          {order.paymentStatus === "paid" ? `Paid by ${order.payment}.` : "Pay in cash when your parcel arrives."} Delivery to{" "}
+          Paid by {order.payment}. Delivery to{" "}
           {order.address.city}, {order.address.state} in {order.delivery === "express" ? "2–3" : "4–7"} days.
         </p>
       </div>
