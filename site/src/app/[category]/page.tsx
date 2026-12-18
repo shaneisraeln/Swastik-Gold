@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import CategoryBanner from "@/components/CategoryBanner";
+import Catalogue from "@/components/Catalogue";
+import { DoubleRule, Ornament } from "@/components/Ornament";
+import Reveal from "@/components/Reveal";
+import { getCategories, getCategory, getProductsByCategory } from "@/lib/catalog";
+
+export function generateStaticParams() {
+  return getCategories().map((c) => ({ category: c.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/[category]">): Promise<Metadata> {
+  const { category: slug } = await params;
+  const category = getCategory(slug);
+  if (!category) return {};
+  return {
+    title: category.name,
+    description: category.intro,
+    alternates: { canonical: `/${category.slug}` },
+    openGraph: { title: `${category.name} · Swastik Gold`, description: category.intro },
+  };
+}
+
+export default async function CategoryPage({ params }: PageProps<"/[category]">) {
+  const { category: slug } = await params;
+  const category = getCategory(slug);
+  if (!category) notFound();
+
+  const products = getProductsByCategory(category.slug);
+  const others = getCategories().filter((c) => c.slug !== category.slug);
+
+  return (
+    <>
+      <CategoryBanner category={category} />
+
+      <section id="catalogue" aria-label={`${category.name} catalogue`} className="scroll-mt-16 px-4 pb-20 pt-16 sm:px-6 lg:px-10">
+        <Reveal className="mx-auto max-w-2xl">
+          <DoubleRule />
+          <p className="drop-cap py-8 text-xl leading-relaxed sm:text-2xl">{category.catalogueIntro}</p>
+          <DoubleRule />
+        </Reveal>
+
+        <div className="mt-14">
+          {products.length === 0 ? (
+            <div className="py-16 text-center">
+              <Ornament />
+              <p className="font-display mt-6 text-3xl">Coming soon</p>
+              <p className="mt-2 italic text-ink-soft">New pieces are being finished for this page.</p>
+            </div>
+          ) : (
+            <Catalogue products={products} />
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="more-title" className="border-t border-gold px-4 py-16 text-center sm:px-6">
+        <h2 id="more-title" className="label-caps text-ink-soft">
+          More from the collection
+        </h2>
+        <ul className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap sm:gap-x-12 sm:gap-y-4">
+          {others.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/${c.slug}`} className="font-display text-4xl hover:text-oxblood">
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens (PRD §4) ───────────────────────── */
+@theme {
+  --color-parchment: #efe6d2;
+  --color-parchment-deep: #e6dac0;
+  --color-umber: #1c140d;
+  --color-umber-soft: #2a1f15;
+  --color-ink: #2b1e14;
+  --color-ink-soft: #5a4636;
+  --color-gold: #a67c2e;
+  --color-gold-light: #c9a55c;
+  --color-oxblood: #5b1f1a;
+  --color-placeholder: #d9cbae;
+  --color-placeholder-dark: #2e2217;
+
+  --font-display: var(--font-playfair), "Bodoni Moda", Georgia, serif;
+  --font-serif: var(--font-cormorant), "EB Garamond", Georgia, serif;
+  --font-ui: ui-sans-serif, system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --breakpoint-xs: 24rem;
+}
+
+/* Paper grain: ~4% noise, tiled SVG (cheap, no fixed overlay repaint). */
+:root {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.075'/></svg>");
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-parchment);
+  background-image: var(--grain);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  font-feature-settings: "kern", "liga", "onum";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Home page: gentle scroll snapping between full-screen sections. */
+html:has([data-snap-page]) {
+  scroll-snap-type: y proximity;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-parchment);
+}
+
+/* Visible focus ring everywhere (WCAG). */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* ───────────────────────── Typographic utilities ───────────────────────── */
+@utility font-display {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Menu & small labels: same serif, small caps feel, wide tracking. */
+@utility label-caps {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+@utility surface-dark {
+  background-color: var(--color-umber);
+  background-image: var(--grain);
+  color: var(--color-parchment);
+}
+
+/* Thin double rule, like a printed page. */
+@utility rule-double {
+  height: 4px;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+
+/* Sepia-warm grade + faint vignette, applied in CSS so originals stay untouched. */
+@utility photo-grade {
+  filter: sepia(0.14) saturate(0.92) contrast(1.03) brightness(0.98);
+}
+
+@utility vignette {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 120px rgba(28, 20, 13, 0.35);
+  }
+}
+
+/* ───────────────────────── Buttons ───────────────────────── */
+@utility btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.85rem 2.2rem;
+  border: 1px solid var(--color-gold);
+  border-radius: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 0.75rem;
+  transition:
+    background-color 600ms var(--ease-soft),
+    color 600ms var(--ease-soft),
+    border-color 600ms var(--ease-soft);
+  &:hover {
+    background-color: var(--color-gold);
+    color: var(--color-umber);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Solid variant for primary actions on parchment (gold text fails AA on parchment). */
+@utility btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.85rem 2.2rem;
+  border: 1px solid var(--color-umber);
+  background-color: var(--color-umber);
+  color: var(--color-parchment);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 0.75rem;
+  transition:
+    background-color 600ms var(--ease-soft),
+    border-color 600ms var(--ease-soft),
+    color 600ms var(--ease-soft);
+  &:hover {
+    background-color: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--color-umber);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility link-quiet {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-gold) 70%, transparent);
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 400ms var(--ease-soft);
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Form fields: square, hairline, parchment. */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.9rem;
+  background: color-mix(in srgb, var(--color-parchment) 60%, white);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 35%, transparent);
+  border-radius: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--color-ink);
+  &:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 1px var(--color-gold);
+  }
+}
+
+/* Drop cap on a paragraph's first letter. */
+@utility drop-cap {
+  &::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-gold);
+    font-size: 3.4em;
+    line-height: 0.82;
+    padding: 0.06em 0.12em 0 0;
+  }
+}
+
+/* ───────────────────────── Motion ───────────────────────── */
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.slow-zoom {
+  animation: slow-zoom 8s var(--ease-soft) forwards;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Loader (PRD §6) ─────────────────────────
+   Hidden by default; an inline <head> script adds .sg-loading only when
+   JS is on, reduced motion is off and this is the first view of the session. */
+.sg-loader {
+  display: none;
+}
+
+html.sg-loading .sg-loader {
+  display: flex;
+}
+
+html.sg-loading body {
+  overflow: hidden;
+}
+
+.sg-loader-panel {
+  transition: transform 900ms var(--ease-soft);
+}
+
+.sg-loader-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: loader-letter 700ms var(--ease-soft) forwards;
+}
+
+@keyframes loader-letter {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.sg-loader-word {
+  transition:
+    transform 700ms var(--ease-soft),
+    opacity 600ms var(--ease-soft);
+}
+
+html.sg-loader-exit .sg-loader-word {
+  transform: translateY(-24px);
+  opacity: 0;
+}
+
+html.sg-loader-exit .sg-loader-panel {
+  transform: translateY(-100%);
+  transition-delay: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .slow-zoom {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 200ms !important;
+    animation-duration: 1ms !important;
+  }
+}

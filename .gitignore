@@ -1,0 +1,8 @@
+# Local editor/extension runtime files (not part of the project)
+.github/modernize/
+.vscode/
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

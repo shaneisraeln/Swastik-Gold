@@ -1,0 +1,1319 @@
+{
+  "_note": "SAMPLE CONTENT. Every product below has sample:true and must be replaced before launch. To add a real photo, set an image's src to a path in /public (e.g. /images/products/rajwadi-kada-1.jpg) or a full URL. A null src shows the placeholder.",
+  "categories": [
+    {
+      "id": "cat-bracelets",
+      "name": "Bracelets",
+      "slug": "bracelets",
+      "order": 1,
+      "intro": "Wrist pieces in warm gold plate, made to be worn every day and noticed every time.",
+      "catalogueIntro": "Every bracelet in this ledger is cast, plated and finished by hand. They are made to sit close to the wrist, catch a little lamplight and carry an evening without asking for attention.",
+      "banner": {
+        "src": null,
+        "alt": "Bracelets banner"
+      },
+      "homeImage": {
+        "mobile": {
+          "src": null,
+          "alt": "Bracelets, full-screen photo"
+        },
+        "desktop": {
+          "src": null,
+          "alt": "Bracelets, full-screen photo"
+        }
+      }
+    },
+    {
+      "id": "cat-chains",
+      "name": "Chains",
+      "slug": "chains",
+      "order": 2,
+      "intro": "Fine links and heavy ropes, finished in antique gold for the collarbone.",
+      "catalogueIntro": "Our chains are drawn long and finished slowly. Some are fine enough for a single pendant, others are heavy enough to stand alone over a plain kurta or a black dress.",
+      "banner": {
+        "src": null,
+        "alt": "Chains banner"
+      },
+      "homeImage": {
+        "mobile": {
+          "src": null,
+          "alt": "Chains, full-screen photo"
+        },
+        "desktop": {
+          "src": null,
+          "alt": "Chains, full-screen photo"
+        }
+      }
+    },
+    {
+      "id": "cat-earrings",
+      "name": "Earrings",
+      "slug": "earrings",
+      "order": 3,
+      "intro": "Jhumkas, drops and studs that frame the face in old-world gold.",
+      "catalogueIntro": "Earrings are the first thing a mirror shows. These are shaped after pieces from old family boxes: domed jhumkas, quiet studs and long drops that move when you laugh.",
+      "banner": {
+        "src": null,
+        "alt": "Earrings banner"
+      },
+      "homeImage": {
+        "mobile": {
+          "src": null,
+          "alt": "Earrings, full-screen photo"
+        },
+        "desktop": {
+          "src": null,
+          "alt": "Earrings, full-screen photo"
+        }
+      }
+    },
+    {
+      "id": "cat-bangles",
+      "name": "Bangles",
+      "slug": "bangles",
+      "order": 4,
+      "intro": "Stacked or single, bangles with the weight and gleam of an heirloom.",
+      "catalogueIntro": "A bangle should sound right when it meets another. These are cut in classic profiles, engraved by hand where it matters and plated to keep their warmth through many festivals.",
+      "banner": {
+        "src": null,
+        "alt": "Bangles banner"
+      },
+      "homeImage": {
+        "mobile": {
+          "src": null,
+          "alt": "Bangles, full-screen photo"
+        },
+        "desktop": {
+          "src": null,
+          "alt": "Bangles, full-screen photo"
+        }
+      }
+    }
+  ],
+  "products": [
+    {
+      "id": "p-bracelets-01",
+      "sample": true,
+      "name": "Rajwadi Kada Bracelet",
+      "slug": "rajwadi-kada-bracelet",
+      "category": "bracelets",
+      "price": 1890,
+      "story": "A broad, hinged kada with a hand-engraved paisley band. Heavy to hold, light on the wrist.",
+      "description": "A broad, hinged kada with a hand-engraved paisley band. Heavy to hold, light on the wrist.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Rajwadi Kada Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Rajwadi Kada Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Rajwadi Kada Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-02"
+    },
+    {
+      "id": "p-bracelets-02",
+      "sample": true,
+      "name": "Mor Pankh Link Bracelet",
+      "slug": "mor-pankh-link-bracelet",
+      "category": "bracelets",
+      "price": 1450,
+      "story": "Peacock-feather links joined by tiny gold rings. Catches light from every side.",
+      "description": "Peacock-feather links joined by tiny gold rings. Catches light from every side.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Mor Pankh Link Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Mor Pankh Link Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Mor Pankh Link Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-03"
+    },
+    {
+      "id": "p-bracelets-03",
+      "sample": true,
+      "name": "Antique Coin Bracelet",
+      "slug": "antique-coin-bracelet",
+      "category": "bracelets",
+      "price": 1650,
+      "story": "A row of small embossed coins on a fine curb chain, after a design from old Jaipur.",
+      "description": "A row of small embossed coins on a fine curb chain, after a design from old Jaipur.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Antique Coin Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Antique Coin Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Antique Coin Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-04"
+    },
+    {
+      "id": "p-bracelets-04",
+      "sample": true,
+      "name": "Kundan Cuff",
+      "slug": "kundan-cuff",
+      "category": "bracelets",
+      "price": 2250,
+      "story": "An open cuff set with glass kundan stones in a soft antique finish.",
+      "description": "An open cuff set with glass kundan stones in a soft antique finish.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Kundan Cuff, front view"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Cuff, worn"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Cuff, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-05"
+    },
+    {
+      "id": "p-bracelets-05",
+      "sample": true,
+      "name": "Twisted Rope Bracelet",
+      "slug": "twisted-rope-bracelet",
+      "category": "bracelets",
+      "price": 990,
+      "story": "Two strands of rope chain twisted together and closed with a lobster clasp.",
+      "description": "Two strands of rope chain twisted together and closed with a lobster clasp.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Twisted Rope Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Twisted Rope Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Twisted Rope Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-06"
+    },
+    {
+      "id": "p-bracelets-06",
+      "sample": true,
+      "name": "Temple Flower Bracelet",
+      "slug": "temple-flower-bracelet",
+      "category": "bracelets",
+      "price": 1720,
+      "story": "Lotus motifs in temple style, linked with fine chain and finished in matte gold.",
+      "description": "Lotus motifs in temple style, linked with fine chain and finished in matte gold.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Temple Flower Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Temple Flower Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Temple Flower Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-07"
+    },
+    {
+      "id": "p-bracelets-07",
+      "sample": true,
+      "name": "Filigree Lace Bracelet",
+      "slug": "filigree-lace-bracelet",
+      "category": "bracelets",
+      "price": 1380,
+      "story": "Openwork filigree panels that look like gold lace laid across the wrist.",
+      "description": "Openwork filigree panels that look like gold lace laid across the wrist.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Filigree Lace Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Filigree Lace Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Filigree Lace Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-08"
+    },
+    {
+      "id": "p-bracelets-08",
+      "sample": true,
+      "name": "Single Bead Bracelet",
+      "slug": "single-bead-bracelet",
+      "category": "bracelets",
+      "price": 790,
+      "story": "A single row of polished gold beads on a slim chain. Made for stacking.",
+      "description": "A single row of polished gold beads on a slim chain. Made for stacking.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Fits wrists 6 to 7 inches",
+        "weight": "18 to 32 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Single Bead Bracelet, front view"
+        },
+        {
+          "src": null,
+          "alt": "Single Bead Bracelet, worn"
+        },
+        {
+          "src": null,
+          "alt": "Single Bead Bracelet, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-09"
+    },
+    {
+      "id": "p-chains-01",
+      "sample": true,
+      "name": "Heirloom Rope Chain",
+      "slug": "heirloom-rope-chain",
+      "category": "chains",
+      "price": 1590,
+      "story": "A dense rope chain with a warm, lived-in gleam. Long enough for any neckline.",
+      "description": "A dense rope chain with a warm, lived-in gleam. Long enough for any neckline.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Heirloom Rope Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Heirloom Rope Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Heirloom Rope Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-10"
+    },
+    {
+      "id": "p-chains-02",
+      "sample": true,
+      "name": "Fine Box Chain",
+      "slug": "fine-box-chain",
+      "category": "chains",
+      "price": 890,
+      "story": "A slim, square-link box chain for a single pendant or worn on its own.",
+      "description": "A slim, square-link box chain for a single pendant or worn on its own.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Fine Box Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Fine Box Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Fine Box Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-11"
+    },
+    {
+      "id": "p-chains-03",
+      "sample": true,
+      "name": "Mangal Link Chain",
+      "slug": "mangal-link-chain",
+      "category": "chains",
+      "price": 1350,
+      "story": "Alternating long and round links, the kind found in a grandmother's jewellery box.",
+      "description": "Alternating long and round links, the kind found in a grandmother's jewellery box.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Mangal Link Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Mangal Link Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Mangal Link Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-12"
+    },
+    {
+      "id": "p-chains-04",
+      "sample": true,
+      "name": "Antique Figaro Chain",
+      "slug": "antique-figaro-chain",
+      "category": "chains",
+      "price": 1190,
+      "story": "A classic figaro pattern finished in a soft, aged gold tone.",
+      "description": "A classic figaro pattern finished in a soft, aged gold tone.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Antique Figaro Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Antique Figaro Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Antique Figaro Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-13"
+    },
+    {
+      "id": "p-chains-05",
+      "sample": true,
+      "name": "Cuban Curb Chain",
+      "slug": "cuban-curb-chain",
+      "category": "chains",
+      "price": 1990,
+      "story": "Heavy, flat curb links with a bold, polished presence at the collarbone.",
+      "description": "Heavy, flat curb links with a bold, polished presence at the collarbone.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Cuban Curb Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Cuban Curb Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Cuban Curb Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-14"
+    },
+    {
+      "id": "p-chains-06",
+      "sample": true,
+      "name": "Lakshmi Coin Chain",
+      "slug": "lakshmi-coin-chain",
+      "category": "chains",
+      "price": 2390,
+      "story": "Embossed coin drops along a fine chain, styled after temple jewellery.",
+      "description": "Embossed coin drops along a fine chain, styled after temple jewellery.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Lakshmi Coin Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Lakshmi Coin Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Lakshmi Coin Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-15"
+    },
+    {
+      "id": "p-chains-07",
+      "sample": true,
+      "name": "Wheat Chain",
+      "slug": "wheat-chain",
+      "category": "chains",
+      "price": 1050,
+      "story": "Interlocking links that look like a braided stalk of wheat.",
+      "description": "Interlocking links that look like a braided stalk of wheat.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Wheat Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Wheat Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Wheat Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-16"
+    },
+    {
+      "id": "p-chains-08",
+      "sample": true,
+      "name": "Double Layer Chain",
+      "slug": "double-layer-chain",
+      "category": "chains",
+      "price": 1490,
+      "story": "Two chains of different lengths on one clasp, layered without tangling.",
+      "description": "Two chains of different lengths on one clasp, layered without tangling.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Length 18 inches with 2 inch extender",
+        "weight": "12 to 28 g",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Double Layer Chain, front view"
+        },
+        {
+          "src": null,
+          "alt": "Double Layer Chain, worn"
+        },
+        {
+          "src": null,
+          "alt": "Double Layer Chain, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-17"
+    },
+    {
+      "id": "p-earrings-01",
+      "sample": true,
+      "name": "Domed Jhumka",
+      "slug": "domed-jhumka",
+      "category": "earrings",
+      "price": 1290,
+      "story": "A classic bell jhumka with a fine bead fringe and an engraved dome.",
+      "description": "A classic bell jhumka with a fine bead fringe and an engraved dome.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Domed Jhumka, front view"
+        },
+        {
+          "src": null,
+          "alt": "Domed Jhumka, worn"
+        },
+        {
+          "src": null,
+          "alt": "Domed Jhumka, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-18"
+    },
+    {
+      "id": "p-earrings-02",
+      "sample": true,
+      "name": "Chandbali Drops",
+      "slug": "chandbali-drops",
+      "category": "earrings",
+      "price": 1590,
+      "story": "Crescent-moon chandbalis edged with tiny gold beads and glass pearls.",
+      "description": "Crescent-moon chandbalis edged with tiny gold beads and glass pearls.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Chandbali Drops, front view"
+        },
+        {
+          "src": null,
+          "alt": "Chandbali Drops, worn"
+        },
+        {
+          "src": null,
+          "alt": "Chandbali Drops, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-19"
+    },
+    {
+      "id": "p-earrings-03",
+      "sample": true,
+      "name": "Kundan Studs",
+      "slug": "kundan-studs",
+      "category": "earrings",
+      "price": 690,
+      "story": "Small round studs set with a single kundan stone in an antique bezel.",
+      "description": "Small round studs set with a single kundan stone in an antique bezel.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Kundan Studs, front view"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Studs, worn"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Studs, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-20"
+    },
+    {
+      "id": "p-earrings-04",
+      "sample": true,
+      "name": "Temple Lakshmi Jhumka",
+      "slug": "temple-lakshmi-jhumka",
+      "category": "earrings",
+      "price": 1790,
+      "story": "Temple-style jhumkas with a Lakshmi motif above a full bead fringe.",
+      "description": "Temple-style jhumkas with a Lakshmi motif above a full bead fringe.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Temple Lakshmi Jhumka, front view"
+        },
+        {
+          "src": null,
+          "alt": "Temple Lakshmi Jhumka, worn"
+        },
+        {
+          "src": null,
+          "alt": "Temple Lakshmi Jhumka, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-21"
+    },
+    {
+      "id": "p-earrings-05",
+      "sample": true,
+      "name": "Long Chain Drops",
+      "slug": "long-chain-drops",
+      "category": "earrings",
+      "price": 990,
+      "story": "Fine chains that fall from a small floral top and move as you do.",
+      "description": "Fine chains that fall from a small floral top and move as you do.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Long Chain Drops, front view"
+        },
+        {
+          "src": null,
+          "alt": "Long Chain Drops, worn"
+        },
+        {
+          "src": null,
+          "alt": "Long Chain Drops, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-22"
+    },
+    {
+      "id": "p-earrings-06",
+      "sample": true,
+      "name": "Peacock Hoops",
+      "slug": "peacock-hoops",
+      "category": "earrings",
+      "price": 1150,
+      "story": "Slim hoops with a small peacock perched at the base.",
+      "description": "Slim hoops with a small peacock perched at the base.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Peacock Hoops, front view"
+        },
+        {
+          "src": null,
+          "alt": "Peacock Hoops, worn"
+        },
+        {
+          "src": null,
+          "alt": "Peacock Hoops, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-23"
+    },
+    {
+      "id": "p-earrings-07",
+      "sample": true,
+      "name": "Filigree Ear Cuffs",
+      "slug": "filigree-ear-cuffs",
+      "category": "earrings",
+      "price": 1390,
+      "story": "Openwork cuffs that climb the ear without a second piercing.",
+      "description": "Openwork cuffs that climb the ear without a second piercing.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Filigree Ear Cuffs, front view"
+        },
+        {
+          "src": null,
+          "alt": "Filigree Ear Cuffs, worn"
+        },
+        {
+          "src": null,
+          "alt": "Filigree Ear Cuffs, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-24"
+    },
+    {
+      "id": "p-earrings-08",
+      "sample": true,
+      "name": "Paisley Danglers",
+      "slug": "paisley-danglers",
+      "category": "earrings",
+      "price": 1090,
+      "story": "Paisley-shaped drops with fine engraving and a soft matte finish.",
+      "description": "Paisley-shaped drops with fine engraving and a soft matte finish.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Drop length 3 to 6 cm",
+        "weight": "8 to 16 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": null,
+      "variants": [],
+      "images": [
+        {
+          "src": null,
+          "alt": "Paisley Danglers, front view"
+        },
+        {
+          "src": null,
+          "alt": "Paisley Danglers, worn"
+        },
+        {
+          "src": null,
+          "alt": "Paisley Danglers, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-25"
+    },
+    {
+      "id": "p-bangles-01",
+      "sample": true,
+      "name": "Engraved Kada Pair",
+      "slug": "engraved-kada-pair",
+      "category": "bangles",
+      "price": 1890,
+      "story": "A pair of solid kadas with a hand-engraved floral border.",
+      "description": "A pair of solid kadas with a hand-engraved floral border.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Engraved Kada Pair, front view"
+        },
+        {
+          "src": null,
+          "alt": "Engraved Kada Pair, worn"
+        },
+        {
+          "src": null,
+          "alt": "Engraved Kada Pair, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-26"
+    },
+    {
+      "id": "p-bangles-02",
+      "sample": true,
+      "name": "Thin Stacking Bangles (Set of 6)",
+      "slug": "thin-stacking-bangles",
+      "category": "bangles",
+      "price": 1490,
+      "story": "Six slim bangles in a soft polish, made to be stacked and heard.",
+      "description": "Six slim bangles in a soft polish, made to be stacked and heard.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Thin Stacking Bangles (Set of 6), front view"
+        },
+        {
+          "src": null,
+          "alt": "Thin Stacking Bangles (Set of 6), worn"
+        },
+        {
+          "src": null,
+          "alt": "Thin Stacking Bangles (Set of 6), detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-27"
+    },
+    {
+      "id": "p-bangles-03",
+      "sample": true,
+      "name": "Rajkot Twisted Bangles",
+      "slug": "rajkot-twisted-bangles",
+      "category": "bangles",
+      "price": 1290,
+      "story": "Twisted-wire bangles in the style of old Rajkot workshops.",
+      "description": "Twisted-wire bangles in the style of old Rajkot workshops.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Rajkot Twisted Bangles, front view"
+        },
+        {
+          "src": null,
+          "alt": "Rajkot Twisted Bangles, worn"
+        },
+        {
+          "src": null,
+          "alt": "Rajkot Twisted Bangles, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-28"
+    },
+    {
+      "id": "p-bangles-04",
+      "sample": true,
+      "name": "Kundan Bridal Bangles",
+      "slug": "kundan-bridal-bangles",
+      "category": "bangles",
+      "price": 2890,
+      "story": "Broad bangles set with glass kundan stones for weddings and festivals.",
+      "description": "Broad bangles set with glass kundan stones for weddings and festivals.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 0
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Kundan Bridal Bangles, front view"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Bridal Bangles, worn"
+        },
+        {
+          "src": null,
+          "alt": "Kundan Bridal Bangles, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-29"
+    },
+    {
+      "id": "p-bangles-05",
+      "sample": true,
+      "name": "Temple Pattern Bangles",
+      "slug": "temple-pattern-bangles",
+      "category": "bangles",
+      "price": 1690,
+      "story": "Temple motifs pressed around the band in a deep antique finish.",
+      "description": "Temple motifs pressed around the band in a deep antique finish.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Temple Pattern Bangles, front view"
+        },
+        {
+          "src": null,
+          "alt": "Temple Pattern Bangles, worn"
+        },
+        {
+          "src": null,
+          "alt": "Temple Pattern Bangles, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": true,
+      "created": "2026-10-30"
+    },
+    {
+      "id": "p-bangles-06",
+      "sample": true,
+      "name": "Hammered Bangle",
+      "slug": "hammered-bangle",
+      "category": "bangles",
+      "price": 990,
+      "story": "A single bangle with a hand-hammered surface that catches light.",
+      "description": "A single bangle with a hand-hammered surface that catches light.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Hammered Bangle, front view"
+        },
+        {
+          "src": null,
+          "alt": "Hammered Bangle, worn"
+        },
+        {
+          "src": null,
+          "alt": "Hammered Bangle, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-10-31"
+    },
+    {
+      "id": "p-bangles-07",
+      "sample": true,
+      "name": "Openable Screw Kada",
+      "slug": "openable-screw-kada",
+      "category": "bangles",
+      "price": 1590,
+      "story": "A kada that opens with a small screw, for an easy, close fit.",
+      "description": "A kada that opens with a small screw, for an easy, close fit.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Openable Screw Kada, front view"
+        },
+        {
+          "src": null,
+          "alt": "Openable Screw Kada, worn"
+        },
+        {
+          "src": null,
+          "alt": "Openable Screw Kada, detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-11-01"
+    },
+    {
+      "id": "p-bangles-08",
+      "sample": true,
+      "name": "Pearl Edge Bangles (Pair)",
+      "slug": "pearl-edge-bangles",
+      "category": "bangles",
+      "price": 1390,
+      "story": "Bangles edged with a row of small glass pearls.",
+      "description": "Bangles edged with a row of small glass pearls.",
+      "material": "Brass base, 1 micron gold plating, anti-tarnish lacquer",
+      "details": {
+        "size": "Available in 2.4, 2.6 and 2.8",
+        "weight": "20 to 40 g per pair",
+        "care": "Keep away from water and perfume. Store in the pouch provided."
+      },
+      "variantLabel": "Size",
+      "variants": [
+        {
+          "label": "2.4",
+          "stock": 6
+        },
+        {
+          "label": "2.6",
+          "stock": 6
+        },
+        {
+          "label": "2.8",
+          "stock": 6
+        }
+      ],
+      "images": [
+        {
+          "src": null,
+          "alt": "Pearl Edge Bangles (Pair), front view"
+        },
+        {
+          "src": null,
+          "alt": "Pearl Edge Bangles (Pair), worn"
+        },
+        {
+          "src": null,
+          "alt": "Pearl Edge Bangles (Pair), detail"
+        }
+      ],
+      "inStock": true,
+      "featured": false,
+      "created": "2026-11-02"
+    }
+  ]
+}
